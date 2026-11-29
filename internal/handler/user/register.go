@@ -30,7 +30,7 @@ func (h *handler) Register(c *gin.Context) {
 	}
 
 	if ok := h.vp.Validate(req.Password); !ok {
-		c.JSON(http.StatusBadRequest, response.NewErrorResponse("Invalid request", "invalid Password"))
+		c.JSON(http.StatusBadRequest, response.NewErrorResponse("Invalid request", "Invalid Password"))
 		return
 	}
 
@@ -45,8 +45,11 @@ func (h *handler) Register(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrAlreadyExists):
-			log.Warn().Err(err).Str("username", req.Username).Msg("user already exists")
-			c.JSON(http.StatusConflict, response.NewErrorResponse("User already exists", "email or username is already taken"))
+			detail := ""
+			if dupErr, ok := errors.AsType[*domain.DuplicateError](err); ok {
+				detail = dupErr.Error()
+			}
+			c.JSON(http.StatusConflict, response.NewErrorResponse("User already exists", detail))
 		case errors.Is(err, domain.ErrInvalidInput):
 			c.JSON(http.StatusBadRequest, response.NewErrorResponse("Invalid request", "invalid user data"))
 		default:

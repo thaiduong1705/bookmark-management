@@ -13,17 +13,17 @@ import (
 // @description     API for managing bookmarks
 // @BasePath /
 func main() {
-	cfg, err := api.NewConfig("APP_")
+	cfg, err := api.NewConfig("")
 	if err != nil {
 		panic(err)
 	}
 
-	redisClient, err := redis.NewClient("REDIS_")
+	redisClient, err := redis.NewClient("")
 	if err != nil {
 		panic(err)
 	}
 
-	db, err := sqldb.NewClient("DB_")
+	db, err := sqldb.NewClient("")
 	if err != nil {
 		panic(err)
 	}

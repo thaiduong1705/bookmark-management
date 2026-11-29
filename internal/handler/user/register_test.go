@@ -21,6 +21,7 @@ import (
 var serviceError = errors.New("service error")
 
 func TestUserHandler_Register(t *testing.T) {
+	now := time.Now()
 	t.Parallel()
 	testcases := []struct {
 		name          string
@@ -52,8 +53,8 @@ func TestUserHandler_Register(t *testing.T) {
 					Email:       "test@gmail.com",
 					Password:    "hashed_test_password123",
 					Username:    "test_username",
-					CreatedAt:   time.Now(),
-					UpdatedAt:   time.Now(),
+					CreatedAt:   now,
+					UpdatedAt:   now,
 				}, nil)
 				return mockSvc
 			},
@@ -69,14 +70,14 @@ func TestUserHandler_Register(t *testing.T) {
 				DisplayName: "test display name",
 				Email:       "test@gmail.com",
 				Username:    "test_username",
-				CreatedAt:   time.Now().Format("02-01-2006 15:04:05"),
-				UpdatedAt:   time.Now().Format("02-01-2006 15:04:05"),
+				CreatedAt:   now.Format("02-01-2006 15:04:05"),
+				UpdatedAt:   now.Format("02-01-2006 15:04:05"),
 			},
 		},
 		{
 			name: "service error",
 			req: RegisterRequest{
-				DisplayName: "test display name",
+				DisplayName: "test display  name",
 				Email:       "test@gmail.com",
 				Password:    "test_password123",
 				Username:    "test_username",
@@ -128,6 +129,33 @@ func TestUserHandler_Register(t *testing.T) {
 			expectedResp: response.NewErrorResponse("User already exists", "email or username is already taken"),
 		},
 		{
+			name: "duplicated field",
+			req: RegisterRequest{
+				DisplayName: "test display name",
+				Email:       "test@gmail.com",
+				Password:    "test_password123",
+				Username:    "test_username",
+			},
+			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
+				mockSvc := svc_mocks.NewUserService(t)
+				user := &domain.User{
+					DisplayName: "test display name",
+					Email:       "test@gmail.com",
+					Password:    "test_password123",
+					Username:    "test_username",
+				}
+				mockSvc.On("CreateUser", ctx, user).Return(nil, &domain.DuplicateError{Field: "username"})
+				return mockSvc
+			},
+			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
+				mockPass := utils_mocks.NewPasswordUtil(t)
+				mockPass.On("Validate", "test_password123").Return(true)
+				return mockPass
+			},
+			expectedCode: http.StatusConflict,
+			expectedResp: response.NewErrorResponse("User already exists", "username already exists"),
+		},
+		{
 			name: "invalid user data",
 			req: RegisterRequest{
 				DisplayName: "test display name",
@@ -172,7 +200,7 @@ func TestUserHandler_Register(t *testing.T) {
 				return mockPass
 			},
 			expectedCode: http.StatusBadRequest,
-			expectedResp: response.NewErrorResponse("Invalid request", "invalid Password"),
+			expectedResp: response.NewErrorResponse("Invalid request", "Invalid Password"),
 		},
 		{
 			name: "invalid email",
