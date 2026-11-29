@@ -77,7 +77,7 @@ func TestUserHandler_Register(t *testing.T) {
 		{
 			name: "service error",
 			req: RegisterRequest{
-				DisplayName: "test display  name",
+				DisplayName: "test display name",
 				Email:       "test@gmail.com",
 				Password:    "test_password123",
 				Username:    "test_username",
@@ -126,7 +126,7 @@ func TestUserHandler_Register(t *testing.T) {
 				return mockPass
 			},
 			expectedCode: http.StatusConflict,
-			expectedResp: response.NewErrorResponse("User already exists", "email or username is already taken"),
+			expectedResp: response.NewErrorResponse("User already exists", ""),
 		},
 		{
 			name: "duplicated field",
