@@ -1,4 +1,5 @@
-package utils
+// Package jwt signs and validates RS256 JSON Web Tokens.
+package jwt
 
 import (
 	"crypto/rsa"
@@ -7,6 +8,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+// JwtUtil generates and validates JWTs.
 type JwtUtil interface {
 	Generate(jwtContent jwt.MapClaims) (string, error)
 	Validate(tokenStr string) (jwt.MapClaims, error)
@@ -17,6 +19,8 @@ type jwtUtil struct {
 	publicKey  *rsa.PublicKey
 }
 
+// NewJwtUtil creates a JwtUtil from the PEM-encoded RSA key files at privatePath and
+// publicPath. It fails if either file cannot be read or parsed.
 func NewJwtUtil(privatePath, publicPath string) (JwtUtil, error) {
 	pbKeyData, err := os.ReadFile(publicPath)
 	if err != nil {
@@ -42,6 +46,7 @@ func NewJwtUtil(privatePath, publicPath string) (JwtUtil, error) {
 	}, nil
 }
 
+// Generate returns a token holding the given claims, signed with the private key using RS256.
 func (j *jwtUtil) Generate(jwtContent jwt.MapClaims) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, jwtContent)
 	tokenStr, err := token.SignedString(j.privateKey)
@@ -52,6 +57,8 @@ func (j *jwtUtil) Generate(jwtContent jwt.MapClaims) (string, error) {
 	return tokenStr, nil
 }
 
+// Validate verifies the token's RS256 signature with the public key, checks its time-based
+// claims when present, and returns the claims.
 func (j *jwtUtil) Validate(tokenStr string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (any, error) {
 		if token.Method != jwt.SigningMethodRS256 {

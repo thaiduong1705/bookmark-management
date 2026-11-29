@@ -10,7 +10,8 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// Register
+// Register creates a new user account.
+//
 // @Summary      Register account
 // @Description  User registers.
 // @Tags         users
@@ -35,7 +36,7 @@ func (h *handler) Register(c *gin.Context) {
 	}
 
 	var user *domain.User
-	user, err := h.svc.CreateUser(c, &domain.User{
+	user, err := h.svc.Register(c, &domain.User{
 		Email:       req.Email,
 		DisplayName: req.DisplayName,
 		Username:    req.Username,
@@ -60,12 +61,14 @@ func (h *handler) Register(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, RegisterResponse{
-		Message:     response.NewMessage("User registered successfully!"),
-		ID:          user.ID,
-		DisplayName: user.DisplayName,
-		Email:       user.Email,
-		Username:    user.Username,
-		CreatedAt:   user.CreatedAt.Format("02-01-2006 15:04:05"),
-		UpdatedAt:   user.UpdatedAt.Format("02-01-2006 15:04:05"),
+		Message: response.NewMessage("User registered successfully!"),
+		Data: RegisterData{
+			ID:          user.ID,
+			DisplayName: user.DisplayName,
+			Email:       user.Email,
+			Username:    user.Username,
+			CreatedAt:   user.CreatedAt.Format("02-01-2006 15:04:05"),
+			UpdatedAt:   user.UpdatedAt.Format("02-01-2006 15:04:05"),
+		},
 	})
 }

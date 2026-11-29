@@ -3,6 +3,7 @@ package user
 import (
 	"bookmark-management/internal/domain"
 	repo_mocks "bookmark-management/internal/repository/mocks"
+	jwt_mocks "bookmark-management/pkg/jwt/mocks"
 	utils_mocks "bookmark-management/pkg/utils/mocks"
 	"context"
 	"errors"
@@ -16,7 +17,7 @@ import (
 var hashError = errors.New("hash error")
 var createUserError = errors.New("create user error")
 
-func TestUserService_CreateUser(t *testing.T) {
+func TestUserService_Register(t *testing.T) {
 	t.Parallel()
 	testcases := []struct {
 		name          string
@@ -109,8 +110,9 @@ func TestUserService_CreateUser(t *testing.T) {
 			ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
 			mockRepo := tc.setupMockRepo(t, ctx)
 			mockPass := tc.setupMockPass(t, ctx)
-			svc := NewService(mockRepo, mockPass)
-			user, err := svc.CreateUser(ctx, tc.inputModel)
+			mockUtil := jwt_mocks.NewJwtUtil(t)
+			svc := NewService(mockRepo, mockPass, mockUtil)
+			user, err := svc.Register(ctx, tc.inputModel)
 			if tc.expectedErr != nil {
 				assert.ErrorIs(t, err, tc.expectedErr)
 				assert.Nil(t, user)

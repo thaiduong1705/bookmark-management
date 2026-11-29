@@ -10,6 +10,9 @@ import (
 // Handler serves the user endpoints.
 type Handler interface {
 	Register(c *gin.Context)
+	Login(c *gin.Context)
+	GetMyInfo(c *gin.Context)
+	UpdateMyInfo(c *gin.Context)
 }
 
 type handler struct {

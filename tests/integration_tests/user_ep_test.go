@@ -4,6 +4,7 @@ import (
 	"bookmark-management/internal/api"
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/user"
+	jwt_mocks "bookmark-management/pkg/jwt/mocks"
 	redisPkg "bookmark-management/pkg/redis"
 	"bookmark-management/pkg/sqldb"
 	"bytes"
@@ -44,7 +45,8 @@ func TestUser_CreateUser(t *testing.T) {
 			mockRedis := redisPkg.InitMockRedis(t)
 			mockDb := sqldb.InitMockDatabase(t)
 			mockDb.AutoMigrate(&domain.User{})
-			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb)
+			mockJwt := jwt_mocks.NewJwtUtil(t)
+			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb, mockJwt)
 			rec, req := tc.setupRequest()
 			testApiEngine.ServeHTTP(rec, req)
 			assert.Equal(t, tc.expectedCode, rec.Code)

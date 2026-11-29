@@ -13,6 +13,9 @@ type Config struct {
 	InstanceId  string `envconfig:"APP_INSTANCE_ID"`
 	BasePath    string `envconfig:"APP_BASE_PATH" default:"/"`
 	LogLevel    string `envconfig:"APP_LOG_LEVEL" default:"info"`
+	// PrivatePath and PublicPath locate the PEM-encoded RSA keys used for JWTs.
+	PrivatePath string `envconfig:"APP_PRIVATE_PATH" required:"true"`
+	PublicPath  string `envconfig:"APP_PUBLIC_PATH" required:"true"`
 }
 
 // NewConfig loads Config from environment variables.
