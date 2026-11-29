@@ -3,6 +3,7 @@ package dberr
 import (
 	"bookmark-management/internal/domain"
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -31,7 +32,7 @@ func TestTranslate(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			actual := Translate(tc.err)
+			actual := Translate(tc.err, nil)
 			if tc.expectedErr == nil {
 				assert.NoError(t, actual)
 				return
@@ -44,6 +45,35 @@ func TestTranslate(t *testing.T) {
 				return
 			}
 			assert.ErrorIs(t, actual, tc.expectedErr)
+		})
+	}
+}
+
+func TestTranslate_DuplicatedField(t *testing.T) {
+	t.Parallel()
+	uniqueFields := map[string]string{"uni_users_username": "username"}
+
+	testcases := []struct {
+		name          string
+		constraint    string
+		expectedField string
+	}{
+		{name: "known constraint", constraint: "uni_users_username", expectedField: "username"},
+		{name: "unknown constraint", constraint: "users_pkey"},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			pgErr := &pgconn.PgError{Code: "23505", ConstraintName: tc.constraint}
+			err := Translate(fmt.Errorf("%w: %w", gorm.ErrDuplicatedKey, pgErr), uniqueFields)
+
+			assert.ErrorIs(t, err, domain.ErrAlreadyExists)
+			dupErr, ok := errors.AsType[*domain.DuplicateError](err)
+			assert.Equal(t, tc.expectedField != "", ok)
+			if ok {
+				assert.Equal(t, tc.expectedField, dupErr.Field)
+			}
 		})
 	}
 }

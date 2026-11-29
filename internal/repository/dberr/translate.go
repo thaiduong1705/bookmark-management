@@ -1,5 +1,3 @@
-// Package dberr translates database errors into domain errors so upper layers
-// never depend on SQL or driver details.
 package dberr
 
 import (
@@ -18,15 +16,17 @@ const (
 	pgStringTooLong    = "22001"
 )
 
-// Translate maps a database error to a domain error. The original error is kept
-// in the chain for logging. Unknown errors are returned unchanged and should be
-// treated as system errors. It relies on gorm.Config{TranslateError: true}.
-func Translate(err error) error {
+// Translate maps a database error to a domain error. uniqueFields maps the caller's unique
+// constraint names to field names, a match adds a domain.DuplicateError. It may be nil.
+func Translate(err error, uniqueFields map[string]string) error {
 	if err == nil {
 		return nil
 	}
 
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		if field, ok := uniqueFields[constraintName(err)]; ok {
+			return fmt.Errorf("%w: %w", &domain.DuplicateError{Field: field}, err)
+		}
 		return fmt.Errorf("%w: %w", domain.ErrAlreadyExists, err)
 	}
 	if errors.Is(err, gorm.ErrCheckConstraintViolated) {
@@ -41,4 +41,12 @@ func Translate(err error) error {
 	}
 
 	return err
+}
+
+// constraintName returns the name of the violated constraint, or "" if err carries none.
+func constraintName(err error) string {
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
+		return pgErr.ConstraintName
+	}
+	return ""
 }

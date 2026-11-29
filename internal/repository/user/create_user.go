@@ -10,7 +10,7 @@ import (
 // (domain.ErrAlreadyExists, domain.ErrInvalidInput).
 func (r *repository) CreateUser(ctx context.Context, user *domain.User) (*domain.User, error) {
 	if err := r.db.WithContext(ctx).Create(user).Error; err != nil {
-		return nil, dberr.Translate(err)
+		return nil, dberr.Translate(err, uniqueConstraints)
 	}
 	return user, nil
 }

@@ -11,3 +11,13 @@ var (
 	// (not null, check constraint, value too long...).
 	ErrInvalidInput = errors.New("invalid input")
 )
+
+// DuplicateError reports which field a unique constraint rejected.
+type DuplicateError struct {
+	Field string
+}
+
+func (e *DuplicateError) Error() string { return e.Field + " already exists" }
+
+// Unwrap keeps errors.Is(err, ErrAlreadyExists) true.
+func (e *DuplicateError) Unwrap() error { return ErrAlreadyExists }
