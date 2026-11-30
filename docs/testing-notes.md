@@ -40,7 +40,7 @@
 
 ## Thiết kế rút ra
 
-- `redis.Nil` không được rò ra ngoài repo -> repo đổi thành `domain.ErrNotFound`, handler map sang 404.
+- `redis.Nil` không được rò ra ngoài repo -> repo đổi thành `domain.ErrNotFound`, testHandler map sang 404.
 - Interface nhỏ -> mock dễ. Dependency truyền qua constructor.
 - Phá code thử xem test có đỏ không: cách nhanh nhất biết test có bảo vệ được gì.
 

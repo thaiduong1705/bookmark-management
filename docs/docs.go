@@ -279,13 +279,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Wrong password",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "User not found",
+                        "description": "Invalid username or password",
                         "schema": {
                             "$ref": "#/definitions/response.ErrorResponse"
                         }

@@ -20,8 +20,7 @@ import (
 // @Param        request  body      LoginRequest            true  "Login payload"
 // @Success      200      {object}  LoginResponse           "Access token"
 // @Failure      400      {object}  response.ErrorResponse  "Invalid request"
-// @Failure      401      {object}  response.ErrorResponse  "Wrong password"
-// @Failure      404      {object}  response.ErrorResponse  "User not found"
+// @Failure      401      {object}  response.ErrorResponse  "Invalid username or password"
 // @Failure      500      {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/users/login [post]
 func (h *handler) Login(c *gin.Context) {
@@ -33,12 +32,8 @@ func (h *handler) Login(c *gin.Context) {
 	}
 	token, err := h.svc.Login(c, loginRequest.Username, loginRequest.Password)
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			c.JSON(http.StatusNotFound, response.NewErrorResponse("User not found", ""))
-			return
-		}
-		if errors.Is(err, domain.ErrWrongPassword) {
-			c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Wrong password", ""))
+		if errors.Is(err, domain.ErrNotFound) || errors.Is(err, domain.ErrWrongPassword) {
+			c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Invalid username or password", ""))
 			return
 		}
 		log.Error().Err(err).Msg("login failed")

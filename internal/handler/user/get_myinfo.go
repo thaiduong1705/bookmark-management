@@ -22,16 +22,20 @@ import (
 // @Failure      500  {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/info [get]
 func (h *handler) GetMyInfo(c *gin.Context) {
-	userId, _ := c.Get("userId")
+	userId := c.GetString(domain.UserIDKey)
+	if userId == "" {
+		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
+		return
+	}
 
-	user, err := h.svc.GetMyInfo(c, userId.(string))
+	user, err := h.svc.GetMyInfo(c, userId)
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrNotFound):
 			c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
 			return
 		default:
-			log.Error().Err(err).Str("userId", userId.(string)).Msg("get user info failed")
+			log.Error().Err(err).Str("userId", userId).Msg("get user info failed")
 			c.JSON(http.StatusInternalServerError, response.InternalServerError)
 		}
 		return

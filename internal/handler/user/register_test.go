@@ -249,7 +249,7 @@ func TestUserHandler_Register(t *testing.T) {
 			body, _ := json.Marshal(tc.req)
 			rec := httptest.NewRecorder()
 			ginCtx, _ := gin.CreateTestContext(rec)
-			ginCtx.Request, _ = http.NewRequest(http.MethodPost, "v1/users/register", bytes.NewBuffer(body))
+			ginCtx.Request = httptest.NewRequest(http.MethodPost, "/v1/users/register", bytes.NewBuffer(body))
 			mockSvc := tc.setupMockSvc(t, ginCtx)
 			mockPass := tc.setupPassUtil(t)
 			handler := NewHandler(mockSvc, mockPass)

@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/response"
 	"bookmark-management/pkg/jwt"
 	"net/http"
@@ -23,8 +24,7 @@ func NewAuthMiddleware(jwtU jwt.JwtUtil) AuthMiddleware {
 	return &authMiddleware{jwtU: jwtU}
 }
 
-// Auth validates the token in the Authorization header and stores its subject
-// in the context as "userId". It aborts with 401 if the header or token is invalid.
+// Auth validates the Bearer token in the Authorization header and stores its subject in the context under domain.UserIDKey
 func (m *authMiddleware) Auth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		tokenString := c.GetHeader("Authorization")
@@ -33,7 +33,7 @@ func (m *authMiddleware) Auth() gin.HandlerFunc {
 			return
 		}
 		parts := strings.Split(tokenString, " ")
-		if len(parts) != 2 {
+		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", "Authorization header is invalid"))
 			return
 		}
@@ -44,11 +44,11 @@ func (m *authMiddleware) Auth() gin.HandlerFunc {
 			return
 		}
 		var userId string
-		if userId, err = claims.GetSubject(); err != nil {
+		if userId, err = claims.GetSubject(); err != nil || userId == "" {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", "Authorization header is invalid"))
 			return
 		}
-		c.Set("userId", userId)
+		c.Set(domain.UserIDKey, userId)
 		c.Next()
 	}
 }

@@ -27,7 +27,11 @@ import (
 // @Failure      500      {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/info [put]
 func (h *handler) UpdateMyInfo(c *gin.Context) {
-	userId, _ := c.Get("userId")
+	userId := c.GetString(domain.UserIDKey)
+	if userId == "" {
+		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
+		return
+	}
 
 	var req UpdateMyInfoRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -35,7 +39,7 @@ func (h *handler) UpdateMyInfo(c *gin.Context) {
 		return
 	}
 	if err := h.svc.UpdateMyInfo(c, &domain.User{
-		ID:          userId.(string),
+		ID:          userId,
 		DisplayName: req.DisplayName,
 		Email:       req.Email,
 	}); err != nil {
