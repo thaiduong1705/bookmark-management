@@ -2,7 +2,10 @@ package main
 
 import (
 	"bookmark-management/internal/api"
+	"bookmark-management/internal/domain"
+	"bookmark-management/pkg/logger"
 	"bookmark-management/pkg/redis"
+	"bookmark-management/pkg/sqldb"
 )
 
 // @title Bookmark Management API
@@ -10,7 +13,7 @@ import (
 // @description     API for managing bookmarks
 // @BasePath /
 func main() {
-	cfg, err := api.NewConfig()
+	cfg, err := api.NewConfig("")
 	if err != nil {
 		panic(err)
 	}
@@ -20,7 +23,19 @@ func main() {
 		panic(err)
 	}
 
-	app := api.NewEngine(cfg, redisClient)
+	db, err := sqldb.NewClient("")
+	if err != nil {
+		panic(err)
+	}
+
+	err = db.AutoMigrate(&domain.User{})
+	if err != nil {
+		panic(err)
+	}
+
+	logger.SetLogLevel(cfg.LogLevel)
+
+	app := api.NewEngine(cfg, redisClient, db)
 	if err := app.Start(); err != nil {
 		panic(err)
 	}
