@@ -104,33 +104,6 @@ func TestUserHandler_Register(t *testing.T) {
 			expectedResp: response.InternalServerError,
 		},
 		{
-			name: "user already exists",
-			req: RegisterRequest{
-				DisplayName: "test display name",
-				Email:       "test@gmail.com",
-				Password:    "test_password123",
-				Username:    "test_username",
-			},
-			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
-				mockSvc := svc_mocks.NewUserService(t)
-				user := &domain.User{
-					DisplayName: "test display name",
-					Email:       "test@gmail.com",
-					Password:    "test_password123",
-					Username:    "test_username",
-				}
-				mockSvc.On("Register", ctx, user).Return(nil, &domain.DuplicateError{Field: "username"})
-				return mockSvc
-			},
-			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
-				mockPass := utils_mocks.NewPasswordUtil(t)
-				mockPass.On("Validate", "test_password123").Return(true)
-				return mockPass
-			},
-			expectedCode: http.StatusConflict,
-			expectedResp: response.NewErrorResponse("User already exists", "username already exists"),
-		},
-		{
 			name: "duplicated field",
 			req: RegisterRequest{
 				DisplayName: "test display name",
