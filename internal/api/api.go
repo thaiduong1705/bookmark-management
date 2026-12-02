@@ -2,6 +2,7 @@ package api
 
 import (
 	"bookmark-management/docs"
+	"bookmark-management/internal/api/middleware"
 	healthcheckhandler "bookmark-management/internal/handler/healthcheck"
 	urlshortenhandler "bookmark-management/internal/handler/url"
 	userhandler "bookmark-management/internal/handler/user"
@@ -11,6 +12,7 @@ import (
 	healthcheckservice "bookmark-management/internal/service/healthcheck"
 	urlshortenservice "bookmark-management/internal/service/url"
 	userservice "bookmark-management/internal/service/user"
+	"bookmark-management/pkg/jwt"
 	"bookmark-management/pkg/utils"
 	"net/http"
 
@@ -30,22 +32,24 @@ type Engine interface {
 }
 
 type engine struct {
-	app *gin.Engine
-	cfg *Config
-	rdb *redis.Client
-	db  *gorm.DB
+	app  *gin.Engine
+	cfg  *Config
+	rdb  *redis.Client
+	db   *gorm.DB
+	jwtU jwt.JwtUtil
 }
 
 // NewEngine builds the Engine and registers all routes.
-func NewEngine(cfg *Config, rdb *redis.Client, db *gorm.DB) Engine {
+func NewEngine(cfg *Config, rdb *redis.Client, db *gorm.DB, jwtU jwt.JwtUtil) Engine {
 	app := gin.Default()
 	app.ContextWithFallback = true
 
 	e := &engine{
-		app: app,
-		cfg: cfg,
-		rdb: rdb,
-		db:  db,
+		app:  app,
+		cfg:  cfg,
+		rdb:  rdb,
+		db:   db,
+		jwtU: jwtU,
 	}
 	e.initRoutes()
 
@@ -64,6 +68,8 @@ func (e *engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (e *engine) initRoutes() {
+	authMid := middleware.NewAuthMiddleware(e.jwtU)
+
 	strGenUtil := utils.NewStringGenerator()
 	passwordUtil := utils.NewPasswordUtil()
 
@@ -76,7 +82,7 @@ func (e *engine) initRoutes() {
 	urlShortenHandler := urlshortenhandler.NewHandler(urlShortenService)
 
 	userRepo := userrepo.NewRepository(e.db)
-	userService := userservice.NewService(userRepo, passwordUtil)
+	userService := userservice.NewService(userRepo, passwordUtil, e.jwtU)
 	userHandler := userhandler.NewHandler(userService, passwordUtil)
 
 	docs.SwaggerInfo.BasePath = e.cfg.BasePath
@@ -90,5 +96,10 @@ func (e *engine) initRoutes() {
 	}
 	{
 		v1.POST("/users/register", userHandler.Register)
+		v1.POST("/users/login", userHandler.Login)
 	}
+
+	e.app.Use(authMid.Auth())
+	e.app.GET("/v1/info", userHandler.GetMyInfo)
+	e.app.PUT("/v1/info", userHandler.UpdateMyInfo)
 }

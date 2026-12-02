@@ -10,6 +10,8 @@ var (
 	// ErrInvalidInput is returned when the database rejects the data as invalid
 	// (not null, check constraint, value too long...).
 	ErrInvalidInput = errors.New("invalid input")
+	// ErrWrongPassword is returned when the password does not match the user's password.
+	ErrWrongPassword = errors.New("wrong password")
 )
 
 // DuplicateError reports which field a unique constraint rejected.

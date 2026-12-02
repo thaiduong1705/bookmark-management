@@ -47,12 +47,152 @@ func (_m *UserService) EXPECT() *UserService_Expecter {
 	return &UserService_Expecter{mock: &_m.Mock}
 }
 
-// CreateUser provides a mock function for the type UserService
-func (_mock *UserService) CreateUser(ctx context.Context, user *domain.User) (*domain.User, error) {
+// GetMyInfo provides a mock function for the type UserService
+func (_mock *UserService) GetMyInfo(ctx context.Context, id string) (*domain.User, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetMyInfo")
+	}
+
+	var r0 *domain.User
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*domain.User, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *domain.User); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.User)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// UserService_GetMyInfo_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMyInfo'
+type UserService_GetMyInfo_Call struct {
+	*mock.Call
+}
+
+// GetMyInfo is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *UserService_Expecter) GetMyInfo(ctx any, id any) *UserService_GetMyInfo_Call {
+	return &UserService_GetMyInfo_Call{Call: _e.mock.On("GetMyInfo", ctx, id)}
+}
+
+func (_c *UserService_GetMyInfo_Call) Run(run func(ctx context.Context, id string)) *UserService_GetMyInfo_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *UserService_GetMyInfo_Call) Return(user *domain.User, err error) *UserService_GetMyInfo_Call {
+	_c.Call.Return(user, err)
+	return _c
+}
+
+func (_c *UserService_GetMyInfo_Call) RunAndReturn(run func(ctx context.Context, id string) (*domain.User, error)) *UserService_GetMyInfo_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Login provides a mock function for the type UserService
+func (_mock *UserService) Login(ctx context.Context, username string, password string) (string, error) {
+	ret := _mock.Called(ctx, username, password)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Login")
+	}
+
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (string, error)); ok {
+		return returnFunc(ctx, username, password)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) string); ok {
+		r0 = returnFunc(ctx, username, password)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, username, password)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// UserService_Login_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Login'
+type UserService_Login_Call struct {
+	*mock.Call
+}
+
+// Login is a helper method to define mock.On call
+//   - ctx context.Context
+//   - username string
+//   - password string
+func (_e *UserService_Expecter) Login(ctx any, username any, password any) *UserService_Login_Call {
+	return &UserService_Login_Call{Call: _e.mock.On("Login", ctx, username, password)}
+}
+
+func (_c *UserService_Login_Call) Run(run func(ctx context.Context, username string, password string)) *UserService_Login_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *UserService_Login_Call) Return(s string, err error) *UserService_Login_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *UserService_Login_Call) RunAndReturn(run func(ctx context.Context, username string, password string) (string, error)) *UserService_Login_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Register provides a mock function for the type UserService
+func (_mock *UserService) Register(ctx context.Context, user *domain.User) (*domain.User, error) {
 	ret := _mock.Called(ctx, user)
 
 	if len(ret) == 0 {
-		panic("no return value specified for CreateUser")
+		panic("no return value specified for Register")
 	}
 
 	var r0 *domain.User
@@ -75,19 +215,19 @@ func (_mock *UserService) CreateUser(ctx context.Context, user *domain.User) (*d
 	return r0, r1
 }
 
-// UserService_CreateUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateUser'
-type UserService_CreateUser_Call struct {
+// UserService_Register_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Register'
+type UserService_Register_Call struct {
 	*mock.Call
 }
 
-// CreateUser is a helper method to define mock.On call
+// Register is a helper method to define mock.On call
 //   - ctx context.Context
 //   - user *domain.User
-func (_e *UserService_Expecter) CreateUser(ctx any, user any) *UserService_CreateUser_Call {
-	return &UserService_CreateUser_Call{Call: _e.mock.On("CreateUser", ctx, user)}
+func (_e *UserService_Expecter) Register(ctx any, user any) *UserService_Register_Call {
+	return &UserService_Register_Call{Call: _e.mock.On("Register", ctx, user)}
 }
 
-func (_c *UserService_CreateUser_Call) Run(run func(ctx context.Context, user *domain.User)) *UserService_CreateUser_Call {
+func (_c *UserService_Register_Call) Run(run func(ctx context.Context, user *domain.User)) *UserService_Register_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -105,12 +245,69 @@ func (_c *UserService_CreateUser_Call) Run(run func(ctx context.Context, user *d
 	return _c
 }
 
-func (_c *UserService_CreateUser_Call) Return(user1 *domain.User, err error) *UserService_CreateUser_Call {
+func (_c *UserService_Register_Call) Return(user1 *domain.User, err error) *UserService_Register_Call {
 	_c.Call.Return(user1, err)
 	return _c
 }
 
-func (_c *UserService_CreateUser_Call) RunAndReturn(run func(ctx context.Context, user *domain.User) (*domain.User, error)) *UserService_CreateUser_Call {
+func (_c *UserService_Register_Call) RunAndReturn(run func(ctx context.Context, user *domain.User) (*domain.User, error)) *UserService_Register_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateMyInfo provides a mock function for the type UserService
+func (_mock *UserService) UpdateMyInfo(ctx context.Context, user *domain.User) error {
+	ret := _mock.Called(ctx, user)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateMyInfo")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *domain.User) error); ok {
+		r0 = returnFunc(ctx, user)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// UserService_UpdateMyInfo_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateMyInfo'
+type UserService_UpdateMyInfo_Call struct {
+	*mock.Call
+}
+
+// UpdateMyInfo is a helper method to define mock.On call
+//   - ctx context.Context
+//   - user *domain.User
+func (_e *UserService_Expecter) UpdateMyInfo(ctx any, user any) *UserService_UpdateMyInfo_Call {
+	return &UserService_UpdateMyInfo_Call{Call: _e.mock.On("UpdateMyInfo", ctx, user)}
+}
+
+func (_c *UserService_UpdateMyInfo_Call) Run(run func(ctx context.Context, user *domain.User)) *UserService_UpdateMyInfo_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *domain.User
+		if args[1] != nil {
+			arg1 = args[1].(*domain.User)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *UserService_UpdateMyInfo_Call) Return(err error) *UserService_UpdateMyInfo_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *UserService_UpdateMyInfo_Call) RunAndReturn(run func(ctx context.Context, user *domain.User) error) *UserService_UpdateMyInfo_Call {
 	_c.Call.Return(run)
 	return _c
 }

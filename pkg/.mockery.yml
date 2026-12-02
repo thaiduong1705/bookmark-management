@@ -14,3 +14,12 @@ packages:
         config:
           structname: StringGenerator
           filename: string_generator.go
+  bookmark-management/pkg/jwt:
+    config:
+      dir: pkg/jwt/mocks
+      pkgname: jwt_mocks
+    interfaces:
+      JwtUtil:
+        config:
+          structname: JwtUtil
+          filename: jwt.go

@@ -4,6 +4,7 @@ import (
 	"bookmark-management/internal/api"
 	"bookmark-management/internal/handler/healthcheck"
 	"bookmark-management/internal/handler/response"
+	jwt_mocks "bookmark-management/pkg/jwt/mocks"
 	redisPkg "bookmark-management/pkg/redis"
 	"bookmark-management/pkg/sqldb"
 	"encoding/json"
@@ -45,7 +46,8 @@ func TestHealthCheck_Check(t *testing.T) {
 			t.Parallel()
 			mockRedis := redisPkg.InitMockRedis(t)
 			mockDb := sqldb.InitMockDatabase(t)
-			testApiEngine := api.NewEngine(&tc.cfg, mockRedis, mockDb)
+			mockJwt := jwt_mocks.NewJwtUtil(t)
+			testApiEngine := api.NewEngine(&tc.cfg, mockRedis, mockDb, mockJwt)
 			rec, req := tc.setupRequest()
 			testApiEngine.ServeHTTP(rec, req)
 

@@ -39,6 +39,45 @@ definitions:
       message:
         type: string
     type: object
+  user.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  user.LoginResponse:
+    properties:
+      data:
+        type: string
+      message:
+        type: string
+    type: object
+  user.MyInfoResponse:
+    properties:
+      data:
+        $ref: '#/definitions/user.RegisterData'
+      message:
+        type: string
+    type: object
+  user.RegisterData:
+    properties:
+      created_at:
+        type: string
+      display_name:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
   user.RegisterRequest:
     properties:
       display_name:
@@ -57,19 +96,16 @@ definitions:
     type: object
   user.RegisterResponse:
     properties:
-      created_at:
+      data:
+        $ref: '#/definitions/user.RegisterData'
+      message:
         type: string
+    type: object
+  user.UpdateMyInfoRequest:
+    properties:
       display_name:
         type: string
       email:
-        type: string
-      id:
-        type: string
-      message:
-        type: string
-      updated_at:
-        type: string
-      username:
         type: string
     type: object
 info:
@@ -95,6 +131,73 @@ paths:
       summary: Health check
       tags:
       - health
+  /v1/info:
+    get:
+      description: Return the profile of the user identified by the access token.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: My info
+          schema:
+            $ref: '#/definitions/user.MyInfoResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get my info
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Update the profile of the user identified by the access token.
+        Omitted or empty fields are left unchanged.
+      parameters:
+      - description: Update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user.UpdateMyInfoRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User updated
+          schema:
+            $ref: '#/definitions/response.Message'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: My info not found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "409":
+          description: User already exists
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update my info
+      tags:
+      - users
   /v1/links/shorten:
     post:
       description: Generates a short code for the given URL. expr is the lifetime
@@ -160,6 +263,40 @@ paths:
       summary: Redirect to original URL
       tags:
       - links
+  /v1/users/login:
+    post:
+      consumes:
+      - application/json
+      description: Verify username and password, then return a JWT access token.
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Access token
+          schema:
+            $ref: '#/definitions/user.LoginResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Invalid username or password
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: Log in
+      tags:
+      - users
   /v1/users/register:
     post:
       description: User registers.
@@ -192,4 +329,10 @@ paths:
       summary: Register account
       tags:
       - users
+securityDefinitions:
+  BearerAuth:
+    description: Enter "Bearer <access token>", using the token returned by /v1/users/login.
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

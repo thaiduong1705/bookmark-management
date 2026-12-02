@@ -16,11 +16,16 @@ const (
 	pgStringTooLong    = "22001"
 )
 
-// Translate maps a database error to a domain error. uniqueFields maps the caller's unique
+// Translate maps a database error to a domain error; unrecognized errors are returned
+// unchanged. A missing record maps to domain.ErrNotFound. uniqueFields maps the caller's unique
 // constraint names to field names, a match adds a domain.DuplicateError. It may be nil.
 func Translate(err error, uniqueFields map[string]string) error {
 	if err == nil {
 		return nil
+	}
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return fmt.Errorf("%w: %w", domain.ErrNotFound, err)
 	}
 
 	if errors.Is(err, gorm.ErrDuplicatedKey) {

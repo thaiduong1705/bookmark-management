@@ -47,7 +47,7 @@ func TestUserHandler_Register(t *testing.T) {
 					Password:    "test_password123",
 					Username:    "test_username",
 				}
-				mockSvc.On("CreateUser", ctx, user).Return(&domain.User{
+				mockSvc.On("Register", ctx, user).Return(&domain.User{
 					ID:          "ewqeqw",
 					DisplayName: "test display name",
 					Email:       "test@gmail.com",
@@ -65,13 +65,15 @@ func TestUserHandler_Register(t *testing.T) {
 			},
 			expectedCode: http.StatusCreated,
 			expectedResp: RegisterResponse{
-				Message:     response.NewMessage("User registered successfully!"),
-				ID:          "ewqeqw",
-				DisplayName: "test display name",
-				Email:       "test@gmail.com",
-				Username:    "test_username",
-				CreatedAt:   now.Format("02-01-2006 15:04:05"),
-				UpdatedAt:   now.Format("02-01-2006 15:04:05"),
+				Message: response.NewMessage("User registered successfully!"),
+				Data: RegisterData{
+					ID:          "ewqeqw",
+					DisplayName: "test display name",
+					Email:       "test@gmail.com",
+					Username:    "test_username",
+					CreatedAt:   now.Format("02-01-2006 15:04:05"),
+					UpdatedAt:   now.Format("02-01-2006 15:04:05"),
+				},
 			},
 		},
 		{
@@ -90,7 +92,7 @@ func TestUserHandler_Register(t *testing.T) {
 					Password:    "test_password123",
 					Username:    "test_username",
 				}
-				mockSvc.On("CreateUser", ctx, user).Return(nil, serviceError)
+				mockSvc.On("Register", ctx, user).Return(nil, serviceError)
 				return mockSvc
 			},
 			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
@@ -117,7 +119,7 @@ func TestUserHandler_Register(t *testing.T) {
 					Password:    "test_password123",
 					Username:    "test_username",
 				}
-				mockSvc.On("CreateUser", ctx, user).Return(nil, domain.ErrAlreadyExists)
+				mockSvc.On("Register", ctx, user).Return(nil, &domain.DuplicateError{Field: "username"})
 				return mockSvc
 			},
 			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
@@ -126,7 +128,7 @@ func TestUserHandler_Register(t *testing.T) {
 				return mockPass
 			},
 			expectedCode: http.StatusConflict,
-			expectedResp: response.NewErrorResponse("User already exists", ""),
+			expectedResp: response.NewErrorResponse("User already exists", "username already exists"),
 		},
 		{
 			name: "duplicated field",
@@ -144,7 +146,7 @@ func TestUserHandler_Register(t *testing.T) {
 					Password:    "test_password123",
 					Username:    "test_username",
 				}
-				mockSvc.On("CreateUser", ctx, user).Return(nil, &domain.DuplicateError{Field: "username"})
+				mockSvc.On("Register", ctx, user).Return(nil, &domain.DuplicateError{Field: "username"})
 				return mockSvc
 			},
 			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
@@ -171,7 +173,7 @@ func TestUserHandler_Register(t *testing.T) {
 					Password:    "test_password123",
 					Username:    "test_username",
 				}
-				mockSvc.On("CreateUser", ctx, user).Return(nil, domain.ErrInvalidInput)
+				mockSvc.On("Register", ctx, user).Return(nil, domain.ErrInvalidInput)
 				return mockSvc
 			},
 			setupPassUtil: func(t *testing.T) *utils_mocks.PasswordUtil {
@@ -247,7 +249,7 @@ func TestUserHandler_Register(t *testing.T) {
 			body, _ := json.Marshal(tc.req)
 			rec := httptest.NewRecorder()
 			ginCtx, _ := gin.CreateTestContext(rec)
-			ginCtx.Request, _ = http.NewRequest(http.MethodPost, "v1/users/register", bytes.NewBuffer(body))
+			ginCtx.Request = httptest.NewRequest(http.MethodPost, "/v1/users/register", bytes.NewBuffer(body))
 			mockSvc := tc.setupMockSvc(t, ginCtx)
 			mockPass := tc.setupPassUtil(t)
 			handler := NewHandler(mockSvc, mockPass)

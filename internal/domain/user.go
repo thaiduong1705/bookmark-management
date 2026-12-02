@@ -20,6 +20,8 @@ type User struct {
 
 // BeforeCreate is a GORM hook that assigns a new UUID as the ID before the user is inserted.
 func (u *User) BeforeCreate(tx *gorm.DB) error {
-	u.ID = uuid.New().String()
+	if u.ID == "" {
+		u.ID = uuid.New().String()
+	}
 	return nil
 }
