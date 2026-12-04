@@ -99,7 +99,9 @@ func (e *engine) initRoutes() {
 		v1.POST("/users/login", userHandler.Login)
 	}
 
-	e.app.Use(authMid.Auth())
-	e.app.GET("/v1/info", userHandler.GetMyInfo)
-	e.app.PUT("/v1/info", userHandler.UpdateMyInfo)
+	privateV1 := e.app.Group("/v1", authMid.Auth())
+	{
+		privateV1.GET("/v1/info", userHandler.GetMyInfo)
+		privateV1.PUT("/v1/info", userHandler.UpdateMyInfo)
+	}
 }
