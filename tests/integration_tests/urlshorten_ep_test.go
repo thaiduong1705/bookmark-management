@@ -5,6 +5,7 @@ import (
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/response"
 	urlshortenhandler "bookmark-management/internal/handler/url"
+	jwt_mocks "bookmark-management/pkg/jwt/mocks"
 	redisPkg "bookmark-management/pkg/redis"
 	"bookmark-management/pkg/sqldb"
 	"bytes"
@@ -45,7 +46,8 @@ func TestUrlShorten_CreateUrl(t *testing.T) {
 			t.Parallel()
 			mockRedis := redisPkg.InitMockRedis(t)
 			mockDb := sqldb.InitMockDatabase(t)
-			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb)
+			mockJwt := jwt_mocks.NewJwtUtil(t)
+			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb, mockJwt)
 			rec, req := tc.setupRequest()
 			testApiEngine.ServeHTTP(rec, req)
 			assert.Equal(t, tc.expectedCode, rec.Code)
@@ -106,7 +108,8 @@ func TestUrlShorten_RedirectUrl(t *testing.T) {
 			mockRedis := redisPkg.InitMockRedis(t)
 			mockRedis.Set(t.Context(), tc.code, tc.url, 0)
 			mockDb := sqldb.InitMockDatabase(t)
-			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb)
+			mockJwt := jwt_mocks.NewJwtUtil(t)
+			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb, mockJwt)
 			rec, req := tc.setupRequest()
 			testApiEngine.ServeHTTP(rec, req)
 			assert.Equal(t, tc.expectedCode, rec.Code)
