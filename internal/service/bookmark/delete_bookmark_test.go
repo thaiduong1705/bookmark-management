@@ -1,0 +1,63 @@
+package bookmark
+
+import (
+	"bookmark-management/internal/domain"
+	repo_mocks "bookmark-management/internal/repository/mocks"
+	utils_mocks "bookmark-management/pkg/utils/mocks"
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestService_DeleteBookmark(t *testing.T) {
+	t.Parallel()
+
+	testcases := []struct {
+		name          string
+		setupMockRepo func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository
+		expectedErr   error
+	}{
+		{
+			name: "success",
+			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("DeleteBookmark", ctx, "b1", "u1").Return(nil).Once()
+				return mockRepo
+			},
+		},
+		{
+			name: "not found",
+			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("DeleteBookmark", ctx, "b1", "u1").Return(domain.ErrNotFound).Once()
+				return mockRepo
+			},
+			expectedErr: domain.ErrNotFound,
+		},
+		{
+			name: "repository error",
+			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("DeleteBookmark", ctx, "b1", "u1").Return(errRepo).Once()
+				return mockRepo
+			},
+			expectedErr: errRepo,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			mockRepo := tc.setupMockRepo(t, t.Context())
+			svc := NewService(mockRepo, utils_mocks.NewStringGenerator(t))
+
+			err := svc.DeleteBookmark(t.Context(), "b1", "u1")
+			if tc.expectedErr != nil {
+				assert.ErrorIs(t, err, tc.expectedErr)
+				return
+			}
+			assert.NoError(t, err)
+		})
+	}
+}

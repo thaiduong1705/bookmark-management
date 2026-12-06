@@ -13,7 +13,7 @@ import (
 // UpdateMyInfo updates the email and display name of the authenticated user.
 //
 // @Summary      Update my info
-// @Description  Update the profile of the user identified by the access token. Omitted or empty fields are left unchanged.
+// @Description  Update the profile of the user identified by the access token. Both fields are overwritten: email is required, an empty display_name clears it.
 // @Tags         users
 // @Accept       json
 // @Produce      json

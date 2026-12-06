@@ -11,6 +11,15 @@ packages:
         config:
           structname: UserService
           filename: user.go
+  bookmark-management/internal/service/bookmark:
+    config:
+      dir: internal/service/mocks
+      pkgname: svc_mocks
+    interfaces:
+      Service:
+        config:
+          structname: BookmarkService
+          filename: bookmark.go
   bookmark-management/internal/service/url:
     config:
       dir: internal/service/mocks
@@ -56,3 +65,12 @@ packages:
         config:
           structname: HealthcheckRepository
           filename: healthcheck.go
+  bookmark-management/internal/repository/bookmark:
+    config:
+      dir: internal/repository/mocks
+      pkgname: repo_mocks
+    interfaces:
+      Repository:
+        config:
+          structname: BookmarkRepository
+          filename: bookmark.go

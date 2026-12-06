@@ -16,6 +16,11 @@ func InitMockDatabase(t *testing.T) *gorm.DB {
 		t.Fatalf("failed to connect to database: %v", err)
 	}
 
+	// SQLite does not enforce foreign keys unless asked to.
+	if err := db.Exec("PRAGMA foreign_keys = ON").Error; err != nil {
+		t.Fatalf("failed to enable foreign keys: %v", err)
+	}
+
 	sqlDB, err := db.DB()
 	if err != nil {
 		t.Fatalf("failed to get sql db: %v", err)

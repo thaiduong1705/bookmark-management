@@ -1,5 +1,63 @@
 basePath: /
 definitions:
+  bookmark.BookmarkData:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+      url:
+        type: string
+    type: object
+  bookmark.BookmarkResponse:
+    properties:
+      data:
+        $ref: '#/definitions/bookmark.BookmarkData'
+      message:
+        type: string
+    type: object
+  bookmark.CreateBookmarkRequest:
+    properties:
+      description:
+        type: string
+      url:
+        type: string
+    required:
+    - url
+    type: object
+  bookmark.GetBookmarksResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/bookmark.BookmarkData'
+        type: array
+      pagination:
+        $ref: '#/definitions/bookmark.PaginationData'
+    type: object
+  bookmark.PaginationData:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      total:
+        type: integer
+    type: object
+  bookmark.UpdateBookmarkRequest:
+    properties:
+      description:
+        type: string
+      url:
+        type: string
+    required:
+    - url
+    type: object
   healthcheck.CheckResponse:
     properties:
       instance_id:
@@ -107,6 +165,8 @@ definitions:
         type: string
       email:
         type: string
+    required:
+    - email
     type: object
 info:
   contact: {}
@@ -131,6 +191,180 @@ paths:
       summary: Health check
       tags:
       - health
+  /v1/bookmarks:
+    get:
+      description: List the bookmarks owned by the user identified by the access token,
+        paginated and sorted.
+      parameters:
+      - description: Page number, starting at 1
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - description: Items per page (default 20)
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - description: Sort column (default created_at)
+        enum:
+        - created_at
+        - updated_at
+        - code
+        - url
+        in: query
+        name: sort_by
+        type: string
+      - description: Sort direction (default desc)
+        enum:
+        - asc
+        - desc
+        in: query
+        name: sort_order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Page of bookmarks
+          schema:
+            $ref: '#/definitions/bookmark.GetBookmarksResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List bookmarks
+      tags:
+      - bookmarks
+    post:
+      consumes:
+      - application/json
+      description: Shorten a URL into a bookmark owned by the user identified by the
+        access token.
+      parameters:
+      - description: Create payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/bookmark.CreateBookmarkRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created bookmark
+          schema:
+            $ref: '#/definitions/bookmark.BookmarkResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create bookmark
+      tags:
+      - bookmarks
+  /v1/bookmarks/{id}:
+    delete:
+      description: Delete a bookmark owned by the user identified by the access token.
+      parameters:
+      - description: Bookmark ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Bookmark deleted
+          schema:
+            $ref: '#/definitions/response.Message'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: Bookmark not found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete bookmark
+      tags:
+      - bookmarks
+    put:
+      consumes:
+      - application/json
+      description: 'Update the url and description of a bookmark. Both fields are
+        overwritten: url is required, an empty description clears it.'
+      parameters:
+      - description: Bookmark ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/bookmark.UpdateBookmarkRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Bookmark updated
+          schema:
+            $ref: '#/definitions/response.Message'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: Bookmark not found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update bookmark
+      tags:
+      - bookmarks
   /v1/info:
     get:
       description: Return the profile of the user identified by the access token.
@@ -157,8 +391,9 @@ paths:
     put:
       consumes:
       - application/json
-      description: Update the profile of the user identified by the access token.
-        Omitted or empty fields are left unchanged.
+      description: 'Update the profile of the user identified by the access token.
+        Both fields are overwritten: email is required, an empty display_name clears
+        it.'
       parameters:
       - description: Update payload
         in: body

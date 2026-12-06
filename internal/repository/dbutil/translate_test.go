@@ -1,4 +1,4 @@
-package dberr
+package dbutil
 
 import (
 	"bookmark-management/internal/domain"
@@ -27,8 +27,9 @@ func TestTranslate(t *testing.T) {
 		{name: "string too long", err: &pgconn.PgError{Code: "22001"}, expectedErr: domain.ErrInvalidInput},
 		{name: "other pg error is unchanged", err: &pgconn.PgError{Code: "42P01"}, expectedErr: &pgconn.PgError{Code: "42P01"}},
 		{name: "unknown error is unchanged", err: otherErr, expectedErr: otherErr},
+		{name: "check constraint", err: gorm.ErrRecordNotFound, expectedErr: domain.ErrNotFound},
+		{name: "check constraint", err: gorm.ErrForeignKeyViolated, expectedErr: domain.ErrForeignKeyViolated},
 	}
-
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
