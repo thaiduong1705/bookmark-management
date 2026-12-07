@@ -40,9 +40,13 @@ docker-test:
 
 docker-build:
 	docker build --target runner -t $(IMAGE)/bookmark_service:$(VERSION) .
+	docker build -f Dockerfile.migrate -t $(IMAGE)/bookmark_migrate:$(VERSION) .
+
 
 docker-login:
 	echo "$$DOCKER_PASSWORD" | docker login -u "$$DOCKER_USERNAME" --password-stdin
 
 docker-push:
 	docker push $(IMAGE)/bookmark_service:$(VERSION)
+	docker push $(IMAGE)/bookmark_migrate:$(VERSION)
+
