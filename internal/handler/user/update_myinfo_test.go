@@ -45,16 +45,26 @@ func TestHandler_UpdateMyInfo(t *testing.T) {
 			expectedResp: response.NewMessage("Edit current user successfully!"),
 		},
 		{
-			name:   "success with empty body leaves fields unchanged",
+			name:   "success with empty display name clears it",
 			userID: userID,
-			body:   `{}`,
+			body:   `{"email":"new@gmail.com"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
 				mockSvc := svc_mocks.NewUserService(t)
-				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID}).Return(nil)
+				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID, Email: "new@gmail.com"}).Return(nil)
 				return mockSvc
 			},
 			expectedCode: http.StatusOK,
 			expectedResp: response.NewMessage("Edit current user successfully!"),
+		},
+		{
+			name:   "missing email",
+			userID: userID,
+			body:   `{"display_name":"new name"}`,
+			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
+				return svc_mocks.NewUserService(t)
+			},
+			expectedCode: http.StatusBadRequest,
+			expectedResp: response.NewErrorResponse("Invalid request", "Email is invalid (required)"),
 		},
 		{
 			name:   "missing user id in context",
@@ -89,10 +99,10 @@ func TestHandler_UpdateMyInfo(t *testing.T) {
 		{
 			name:   "user not found",
 			userID: userID,
-			body:   `{"display_name":"new name"}`,
+			body:   `{"email":"new@gmail.com","display_name":"new name"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
 				mockSvc := svc_mocks.NewUserService(t)
-				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID, DisplayName: "new name"}).
+				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID, Email: "new@gmail.com", DisplayName: "new name"}).
 					Return(domain.ErrNotFound)
 				return mockSvc
 			},
@@ -128,10 +138,10 @@ func TestHandler_UpdateMyInfo(t *testing.T) {
 		{
 			name:   "service error",
 			userID: userID,
-			body:   `{"display_name":"new name"}`,
+			body:   `{"email":"new@gmail.com","display_name":"new name"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.UserService {
 				mockSvc := svc_mocks.NewUserService(t)
-				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID, DisplayName: "new name"}).
+				mockSvc.On("UpdateMyInfo", ctx, &domain.User{ID: userID, Email: "new@gmail.com", DisplayName: "new name"}).
 					Return(serviceError)
 				return mockSvc
 			},

@@ -1,4 +1,4 @@
-package dberr
+package dbutil
 
 import (
 	"bookmark-management/internal/domain"
@@ -26,6 +26,10 @@ func Translate(err error, uniqueFields map[string]string) error {
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return fmt.Errorf("%w: %w", domain.ErrNotFound, err)
+	}
+
+	if errors.Is(err, gorm.ErrForeignKeyViolated) {
+		return fmt.Errorf("%w: %w", domain.ErrForeignKeyViolated, err)
 	}
 
 	if errors.Is(err, gorm.ErrDuplicatedKey) {

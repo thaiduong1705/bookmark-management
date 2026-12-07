@@ -48,6 +48,6 @@ type MyInfoResponse struct {
 
 // UpdateMyInfoRequest is the request body for updating the authenticated user's profile.
 type UpdateMyInfoRequest struct {
-	Email       string `json:"email" binding:"omitempty,email"`
+	Email       string `json:"email" binding:"required,email"`
 	DisplayName string `json:"display_name"`
 }

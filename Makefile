@@ -4,6 +4,9 @@ run:
 build:
 	go build -o /dev/null cmd/api/main.go
 
+migrate:
+	go run ./cmd/migrations/main.go
+
 swagger:
 	swag init -g cmd/api/main.go
 

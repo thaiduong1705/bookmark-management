@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/pem"
 	"errors"
 	"os"
@@ -34,6 +35,76 @@ func writeTestKeys(t *testing.T) (string, string) {
 	}), 0o600))
 
 	return privatePath, publicPath
+}
+
+func TestNewJwtUtil(t *testing.T) {
+	t.Parallel()
+
+	writeFile := func(t *testing.T, content string) string {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), "key.pem")
+		assert.NoError(t, os.WriteFile(path, []byte(content), 0o600))
+		return path
+	}
+
+	testcases := []struct {
+		name        string
+		setupPaths  func(t *testing.T) (privatePath, publicPath string)
+		expectedErr bool
+	}{
+		{
+			name:       "success",
+			setupPaths: writeTestKeys,
+		},
+		{
+			name: "private key file not found",
+			setupPaths: func(t *testing.T) (string, string) {
+				_, publicPath := writeTestKeys(t)
+				return filepath.Join(t.TempDir(), "missing.pem"), publicPath
+			},
+			expectedErr: true,
+		},
+		{
+			name: "public key file not found",
+			setupPaths: func(t *testing.T) (string, string) {
+				privatePath, _ := writeTestKeys(t)
+				return privatePath, filepath.Join(t.TempDir(), "missing.pem")
+			},
+			expectedErr: true,
+		},
+		{
+			name: "private key is not valid pem",
+			setupPaths: func(t *testing.T) (string, string) {
+				_, publicPath := writeTestKeys(t)
+				return writeFile(t, "not a pem"), publicPath
+			},
+			expectedErr: true,
+		},
+		{
+			name: "public key is not valid pem",
+			setupPaths: func(t *testing.T) (string, string) {
+				privatePath, _ := writeTestKeys(t)
+				return privatePath, writeFile(t, "not a pem")
+			},
+			expectedErr: true,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			privatePath, publicPath := tc.setupPaths(t)
+
+			jwtUtil, err := NewJwtUtil(privatePath, publicPath)
+			if tc.expectedErr {
+				assert.Error(t, err)
+				assert.Nil(t, jwtUtil)
+				return
+			}
+			assert.NoError(t, err)
+			assert.NotNil(t, jwtUtil)
+		})
+	}
 }
 
 func TestJwtUtil_Generate(t *testing.T) {
@@ -117,6 +188,27 @@ func TestJwtUtil_Verify(t *testing.T) {
 				return newJwtUtil(t), "abc"
 			},
 			expectedErr: jwt.ErrTokenMalformed,
+		},
+		{
+			name: "signed by a different key",
+			setup: func(t *testing.T) (JwtUtil, string) {
+				token, err := newJwtUtil(t).Generate(jwt.MapClaims{"sub": "1"})
+				assert.NoError(t, err)
+				return newJwtUtil(t), token
+			},
+			expectedErr: jwt.ErrTokenSignatureInvalid,
+		},
+		{
+			name: "tampered payload",
+			setup: func(t *testing.T) (JwtUtil, string) {
+				jwtUtil := newJwtUtil(t)
+				token, err := jwtUtil.Generate(jwt.MapClaims{"sub": "1"})
+				assert.NoError(t, err)
+				parts := strings.Split(token, ".")
+				parts[1] = base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"2"}`))
+				return jwtUtil, strings.Join(parts, ".")
+			},
+			expectedErr: jwt.ErrTokenSignatureInvalid,
 		},
 		{
 			name: "wrong algo",

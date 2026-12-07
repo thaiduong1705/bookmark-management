@@ -2,7 +2,7 @@ package user
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/repository/dberr"
+	"bookmark-management/internal/repository/dbutil"
 	"context"
 )
 
@@ -11,7 +11,7 @@ func (r *repository) GetUserByUsername(ctx context.Context, username string) (*d
 	var user domain.User
 	err := r.db.WithContext(ctx).Where("username = ?", username).First(&user).Error
 	if err != nil {
-		return nil, dberr.Translate(err, nil)
+		return nil, dbutil.Translate(err, nil)
 	}
 	return &user, nil
 }

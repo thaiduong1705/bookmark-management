@@ -1,0 +1,19 @@
+FROM golang:1.27.3-alpine AS builder
+
+WORKDIR /opt/app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN go build -o migrate cmd/migrations/main.go
+
+FROM alpine:3.20.10 AS runner
+RUN apk add --no-cache tzdata
+WORKDIR /app
+RUN addgroup -S appG && adduser -S appU -G appG
+COPY --from=builder --chown=appU:appG /opt/app/migrate .
+COPY --from=builder --chown=appU:appG /opt/app/migrations ./migrations
+USER appU
+CMD ["./migrate"]

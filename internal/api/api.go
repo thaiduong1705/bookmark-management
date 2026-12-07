@@ -3,12 +3,15 @@ package api
 import (
 	"bookmark-management/docs"
 	"bookmark-management/internal/api/middleware"
+	bookmarkhandler "bookmark-management/internal/handler/bookmark"
 	healthcheckhandler "bookmark-management/internal/handler/healthcheck"
 	urlshortenhandler "bookmark-management/internal/handler/url"
 	userhandler "bookmark-management/internal/handler/user"
+	bookmarkrepo "bookmark-management/internal/repository/bookmark"
 	healthcheckrepo "bookmark-management/internal/repository/healthcheck"
 	urlshortenrepo "bookmark-management/internal/repository/url"
 	userrepo "bookmark-management/internal/repository/user"
+	bookmarkservice "bookmark-management/internal/service/bookmark"
 	healthcheckservice "bookmark-management/internal/service/healthcheck"
 	urlshortenservice "bookmark-management/internal/service/url"
 	userservice "bookmark-management/internal/service/user"
@@ -85,6 +88,10 @@ func (e *engine) initRoutes() {
 	userService := userservice.NewService(userRepo, passwordUtil, e.jwtU)
 	userHandler := userhandler.NewHandler(userService, passwordUtil)
 
+	bookmarkRepo := bookmarkrepo.NewRepository(e.db)
+	bookmarkService := bookmarkservice.NewService(bookmarkRepo, strGenUtil)
+	bookmarkHandler := bookmarkhandler.NewHandler(bookmarkService)
+
 	docs.SwaggerInfo.BasePath = e.cfg.BasePath
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	e.app.GET("/health-check", healthHandler.Check)
@@ -103,5 +110,10 @@ func (e *engine) initRoutes() {
 	{
 		privateV1.GET("/info", userHandler.GetMyInfo)
 		privateV1.PUT("/info", userHandler.UpdateMyInfo)
+
+		privateV1.POST("/bookmarks", bookmarkHandler.CreateBookmark)
+		privateV1.GET("/bookmarks", bookmarkHandler.GetBookmarks)
+		privateV1.PUT("/bookmarks/:id", bookmarkHandler.UpdateBookmark)
+		privateV1.DELETE("/bookmarks/:id", bookmarkHandler.DeleteBookmark)
 	}
 }
