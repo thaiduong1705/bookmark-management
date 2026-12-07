@@ -27,6 +27,7 @@ RUN go build -o bookmark_service cmd/api/main.go
 FROM alpine:3.20.10 AS runner
 WORKDIR /app
 RUN apk add --no-cache tzdata
-COPY --from=builder /opt/app/bookmark_service .
-
+RUN addgroup -S appG && adduser -S appU -G appG
+COPY --from=builder --chown=appU:appG /opt/app/bookmark_service .
+USER appU
 CMD ["./bookmark_service"]
