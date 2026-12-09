@@ -12,7 +12,7 @@ import (
 )
 
 type bookmarkCache struct {
-	svc service
+	svc Service
 	c   cache.Cache
 }
 
@@ -28,7 +28,7 @@ type cachedBookmarks struct {
 	Count     int                `json:"count"`
 }
 
-func NewBookmarkCache(svc service, c cache.Cache) Service {
+func NewBookmarkCache(svc Service, c cache.Cache) Service {
 	return &bookmarkCache{
 		svc: svc,
 		c:   c,

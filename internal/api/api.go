@@ -8,6 +8,7 @@ import (
 	urlshortenhandler "bookmark-management/internal/handler/url"
 	userhandler "bookmark-management/internal/handler/user"
 	bookmarkrepo "bookmark-management/internal/repository/bookmark"
+	"bookmark-management/internal/repository/cache"
 	healthcheckrepo "bookmark-management/internal/repository/healthcheck"
 	urlshortenrepo "bookmark-management/internal/repository/url"
 	userrepo "bookmark-management/internal/repository/user"
@@ -76,6 +77,8 @@ func (e *engine) initRoutes() {
 	strGenUtil := utils.NewStringGenerator()
 	passwordUtil := utils.NewPasswordUtil()
 
+	redisCacheRepo := cache.NewRedisCache(e.rdb)
+
 	healthRepo := healthcheckrepo.NewRepository(e.rdb, e.db)
 	healthService := healthcheckservice.NewService(e.cfg.ServiceName, e.cfg.InstanceId, healthRepo)
 	healthHandler := healthcheckhandler.NewHandler(healthService)
@@ -90,7 +93,8 @@ func (e *engine) initRoutes() {
 
 	bookmarkRepo := bookmarkrepo.NewRepository(e.db)
 	bookmarkService := bookmarkservice.NewService(bookmarkRepo, strGenUtil)
-	bookmarkHandler := bookmarkhandler.NewHandler(bookmarkService)
+	bookmarkServiceCache := bookmarkservice.NewBookmarkCache(bookmarkService, redisCacheRepo)
+	bookmarkHandler := bookmarkhandler.NewHandler(bookmarkServiceCache)
 
 	docs.SwaggerInfo.BasePath = e.cfg.BasePath
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
