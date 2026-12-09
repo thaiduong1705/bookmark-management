@@ -9,6 +9,7 @@ import (
 
 // Repository stores and loads bookmarks.
 type Repository interface {
+	NextCodeInt(ctx context.Context) (int64, error)
 	CreateBookmark(ctx context.Context, b *domain.Bookmark) (*domain.Bookmark, error)
 	GetBookmarks(ctx context.Context, userID string, filter domain.BookmarkFilter) ([]*domain.Bookmark, error)
 	UpdateBookmark(ctx context.Context, b *domain.Bookmark) error

@@ -91,5 +91,7 @@ func (bc *bookmarkCache) DeleteBookmark(ctx context.Context, id, userID string) 
 }
 
 func (bc *bookmarkCache) invalidate(ctx context.Context, userID string) {
-	_ = bc.c.DeleteCache(ctx, fmt.Sprintf(bookmarksCacheGroupFormat, userID), "")
+	if err := bc.c.DeleteCache(ctx, fmt.Sprintf(bookmarksCacheGroupFormat, userID), ""); err != nil {
+		log.Error().Err(err).Msg("Failed to delete cache")
+	}
 }
