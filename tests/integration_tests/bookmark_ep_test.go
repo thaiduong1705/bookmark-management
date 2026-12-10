@@ -81,7 +81,7 @@ func TestBookmark_CreateBookmark(t *testing.T) {
 			assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
 			// The ID, code and timestamps are generated, so only check that they are present.
 			assert.NotEmpty(t, resp.Data.ID)
-			assert.Len(t, resp.Data.Code, domain.RandomLength)
+			assert.NotEmpty(t, resp.Data.Code)
 			assert.NotEmpty(t, resp.Data.CreatedAt)
 			assert.NotEmpty(t, resp.Data.UpdatedAt)
 			assert.Equal(t, tc.expectedData.URL, resp.Data.URL)

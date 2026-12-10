@@ -13,8 +13,7 @@ import (
 )
 
 var (
-	errGenerate = errors.New("generate error")
-	errRepo     = errors.New("repo error")
+	errRepo = errors.New("repo error")
 )
 
 func TestService_CreateBookmark(t *testing.T) {
@@ -28,57 +27,42 @@ func TestService_CreateBookmark(t *testing.T) {
 		expectedErr     error
 	}{
 		{
-			name: "success on the first code",
+			name: "success",
 			setUpMockStrGen: func(t *testing.T) *utils_mocks.StringGenerator {
 				mockStr := utils_mocks.NewStringGenerator(t)
-				mockStr.On("Generate", domain.RandomLength).Return("abc1234", nil).Once()
+				mockStr.On("EncodeBase62", uint64(1)).Return("abc1234").Once()
 				return mockStr
 			},
 			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("NextCodeInt", ctx).Return(int64(1), nil).Once()
 				mockRepo.On("CreateBookmark", ctx, mock.MatchedBy(func(b *domain.Bookmark) bool { return b.Code == "abc1234" })).Return(&domain.Bookmark{UserID: "u1", Code: "abc1234"}, nil).Once()
 				return mockRepo
 			},
 			expectedCode: "abc1234",
 		},
 		{
-			name: "retries with a new code when the code is taken",
+			name: "cant get next code int",
 			setUpMockStrGen: func(t *testing.T) *utils_mocks.StringGenerator {
-				mockStr := utils_mocks.NewStringGenerator(t)
-				mockStr.On("Generate", domain.RandomLength).Return("taken00", nil).Once()
-				mockStr.On("Generate", domain.RandomLength).Return("free000", nil).Once()
-				return mockStr
+				return utils_mocks.NewStringGenerator(t)
 			},
 			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
-				mockRepo.On("CreateBookmark", ctx, mock.MatchedBy(func(b *domain.Bookmark) bool { return b.Code == "taken00" })).Return(nil, &domain.DuplicateError{Field: "Code"}).Once()
-				mockRepo.On("CreateBookmark", ctx, mock.MatchedBy(func(b *domain.Bookmark) bool { return b.Code == "free000" })).Return(&domain.Bookmark{UserID: "u1", Code: "free000"}, nil).Once()
+				mockRepo.On("NextCodeInt", ctx).Return(int64(-1), errRepo).Once()
 				return mockRepo
 			},
-			expectedCode: "free000",
+			expectedErr: errRepo,
 		},
 		{
-			name: "generator error",
+			name: "fail to create bookmark",
 			setUpMockStrGen: func(t *testing.T) *utils_mocks.StringGenerator {
 				mockStr := utils_mocks.NewStringGenerator(t)
-				mockStr.On("Generate", domain.RandomLength).Return("", errGenerate).Once()
+				mockStr.On("EncodeBase62", uint64(1)).Return("abc1234").Once()
 				return mockStr
 			},
 			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
-				return mockRepo
-			},
-			expectedErr: errGenerate,
-		},
-		{
-			name: "repository error is not retried",
-			setUpMockStrGen: func(t *testing.T) *utils_mocks.StringGenerator {
-				mockStr := utils_mocks.NewStringGenerator(t)
-				mockStr.On("Generate", domain.RandomLength).Return("abc1234", nil).Once()
-				return mockStr
-			},
-			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
-				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("NextCodeInt", ctx).Return(int64(1), nil).Once()
 				mockRepo.On("CreateBookmark", ctx, mock.Anything).Return(nil, errRepo).Once()
 				return mockRepo
 			},
