@@ -72,6 +72,23 @@ func TestUrlShortenService_CreateUrl(t *testing.T) {
 			expectedCode: "xyz5678",
 		},
 		{
+			name: "check code exists error",
+			url:  "http://test.com",
+			expr: 1,
+			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
+				mockRepo := repo_mocks.NewUrlShortenRepository(t)
+				mockRepo.On("GetUrl", ctx, "abc1234").Return("", errRepo).Once()
+				return mockRepo
+			},
+			setupMockStrGen: func(t *testing.T, length int) *utils_mocks.StringGenerator {
+				mockUtil := utils_mocks.NewStringGenerator(t)
+				mockUtil.On("Generate", length).Return("abc1234", nil).Once()
+				return mockUtil
+			},
+			expectedErr:  errRepo,
+			expectedCode: "",
+		},
+		{
 			name: "code gen error",
 			url:  "http://test.com",
 			expr: 1,
@@ -118,7 +135,7 @@ func TestUrlShortenService_CreateUrl(t *testing.T) {
 			ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
 			mockRepo := tc.setupMock(t, ctx)
 			mockStrGen := tc.setupMockStrGen(t, domain.RandomLength)
-			svc := NewService(mockRepo, mockStrGen)
+			svc := NewService(mockRepo, repo_mocks.NewBookmarkRepository(t), mockStrGen)
 			code, err := svc.CreateUrl(ctx, tc.url, tc.expr)
 
 			if tc.expectedErr != nil {

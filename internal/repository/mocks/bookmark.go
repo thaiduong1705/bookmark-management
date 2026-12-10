@@ -178,6 +178,74 @@ func (_c *BookmarkRepository_DeleteBookmark_Call) RunAndReturn(run func(ctx cont
 	return _c
 }
 
+// GetBookmarkByCode provides a mock function for the type BookmarkRepository
+func (_mock *BookmarkRepository) GetBookmarkByCode(ctx context.Context, code string) (*domain.Bookmark, error) {
+	ret := _mock.Called(ctx, code)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetBookmarkByCode")
+	}
+
+	var r0 *domain.Bookmark
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*domain.Bookmark, error)); ok {
+		return returnFunc(ctx, code)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *domain.Bookmark); ok {
+		r0 = returnFunc(ctx, code)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.Bookmark)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, code)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// BookmarkRepository_GetBookmarkByCode_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetBookmarkByCode'
+type BookmarkRepository_GetBookmarkByCode_Call struct {
+	*mock.Call
+}
+
+// GetBookmarkByCode is a helper method to define mock.On call
+//   - ctx context.Context
+//   - code string
+func (_e *BookmarkRepository_Expecter) GetBookmarkByCode(ctx any, code any) *BookmarkRepository_GetBookmarkByCode_Call {
+	return &BookmarkRepository_GetBookmarkByCode_Call{Call: _e.mock.On("GetBookmarkByCode", ctx, code)}
+}
+
+func (_c *BookmarkRepository_GetBookmarkByCode_Call) Run(run func(ctx context.Context, code string)) *BookmarkRepository_GetBookmarkByCode_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *BookmarkRepository_GetBookmarkByCode_Call) Return(bookmark *domain.Bookmark, err error) *BookmarkRepository_GetBookmarkByCode_Call {
+	_c.Call.Return(bookmark, err)
+	return _c
+}
+
+func (_c *BookmarkRepository_GetBookmarkByCode_Call) RunAndReturn(run func(ctx context.Context, code string) (*domain.Bookmark, error)) *BookmarkRepository_GetBookmarkByCode_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetBookmarkCount provides a mock function for the type BookmarkRepository
 func (_mock *BookmarkRepository) GetBookmarkCount(ctx context.Context, userID string, filter domain.BookmarkFilter) (int, error) {
 	ret := _mock.Called(ctx, userID, filter)

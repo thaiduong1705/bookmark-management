@@ -385,3 +385,51 @@ func TestBookmarkCache_DeleteBookmark(t *testing.T) {
 		})
 	}
 }
+
+func TestBookmarkCache_GetBookmarkByCode(t *testing.T) {
+	t.Parallel()
+
+	found := &domain.Bookmark{Code: "b-1Z", URL: "https://a.com"}
+	testcases := []struct {
+		name         string
+		setupMockSvc func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService
+		expected     *domain.Bookmark
+		expectedErr  error
+	}{
+		{
+			name: "delegates to the wrapped service",
+			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
+				mockSvc := svc_mocks.NewBookmarkService(t)
+				mockSvc.On("GetBookmarkByCode", ctx, "b-1Z").Return(found, nil).Once()
+				return mockSvc
+			},
+			expected: found,
+		},
+		{
+			name: "returns the error of the wrapped service",
+			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
+				mockSvc := svc_mocks.NewBookmarkService(t)
+				mockSvc.On("GetBookmarkByCode", ctx, "b-1Z").Return(nil, domain.ErrNotFound).Once()
+				return mockSvc
+			},
+			expectedErr: domain.ErrNotFound,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			// The cache is never touched, so an empty mock fails the test if it is used.
+			bc := NewBookmarkCache(tc.setupMockSvc(t, t.Context()), repo_mocks.NewCacheRepository(t))
+
+			got, err := bc.GetBookmarkByCode(t.Context(), "b-1Z")
+			if tc.expectedErr != nil {
+				assert.ErrorIs(t, err, tc.expectedErr)
+				assert.Nil(t, got)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tc.expected, got)
+		})
+	}
+}

@@ -65,6 +65,11 @@ func (bc *bookmarkCache) GetBookmarks(ctx context.Context, userID string, filter
 	return bookmarks, count, nil
 }
 
+// GetBookmarkByCode is not cached yet, it goes straight to the wrapped service.
+func (bc *bookmarkCache) GetBookmarkByCode(ctx context.Context, code string) (*domain.Bookmark, error) {
+	return bc.svc.GetBookmarkByCode(ctx, code)
+}
+
 func (bc *bookmarkCache) CreateBookmark(ctx context.Context, b *domain.Bookmark) (*domain.Bookmark, error) {
 	created, err := bc.svc.CreateBookmark(ctx, b)
 	if err != nil {

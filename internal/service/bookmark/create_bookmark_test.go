@@ -36,10 +36,10 @@ func TestService_CreateBookmark(t *testing.T) {
 			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
 				mockRepo.On("NextCodeInt", ctx).Return(int64(1), nil).Once()
-				mockRepo.On("CreateBookmark", ctx, mock.MatchedBy(func(b *domain.Bookmark) bool { return b.Code == "abc1234" })).Return(&domain.Bookmark{UserID: "u1", Code: "abc1234"}, nil).Once()
+				mockRepo.On("CreateBookmark", ctx, mock.MatchedBy(func(b *domain.Bookmark) bool { return b.Code == "b-abc1234" })).Return(&domain.Bookmark{UserID: "u1", Code: "b-abc1234"}, nil).Once()
 				return mockRepo
 			},
-			expectedCode: "abc1234",
+			expectedCode: "b-abc1234",
 		},
 		{
 			name: "cant get next code int",

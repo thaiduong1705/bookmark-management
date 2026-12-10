@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gorm.io/gorm"
 )
 
 func TestUrlShorten_CreateUrl(t *testing.T) {
@@ -69,6 +70,7 @@ func TestUrlShorten_RedirectUrl(t *testing.T) {
 		name         string
 		code         string
 		url          string
+		setupMockDb  func(t *testing.T) *gorm.DB // defaults to an empty database
 		setupRequest func() (*httptest.ResponseRecorder, *http.Request)
 		expectedCode int
 		expectedLoc  string
@@ -100,6 +102,42 @@ func TestUrlShorten_RedirectUrl(t *testing.T) {
 			expectedCode: http.StatusNotFound,
 			expectedResp: response.NewErrorResponse("URL not found", ""),
 		},
+		{
+			name:        "bookmark code redirects to the bookmark url",
+			code:        "test",
+			url:         "http://test.com",
+			setupMockDb: setupDbWithBookmark,
+			setupRequest: func() (*httptest.ResponseRecorder, *http.Request) {
+				target := "/v1/links/shorten/" + url.PathEscape(seededBookmarkCode)
+				return httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, target, nil)
+			},
+			expectedCode: http.StatusMovedPermanently,
+			expectedLoc:  seededBookmarkURL,
+		},
+		{
+			name:        "bookmark code not found",
+			code:        "test",
+			url:         "http://test.com",
+			setupMockDb: setupDbWithBookmark,
+			setupRequest: func() (*httptest.ResponseRecorder, *http.Request) {
+				target := "/v1/links/shorten/" + url.PathEscape(domain.BookmarkCodePrefix+"missing")
+				return httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, target, nil)
+			},
+			expectedCode: http.StatusNotFound,
+			expectedResp: response.NewErrorResponse("URL not found", ""),
+		},
+		{
+			name:        "bookmark code is not looked up in redis",
+			code:        domain.BookmarkCodePrefix + "redisonly",
+			url:         "http://redis.com",
+			setupMockDb: setupDbWithBookmark,
+			setupRequest: func() (*httptest.ResponseRecorder, *http.Request) {
+				target := "/v1/links/shorten/" + url.PathEscape(domain.BookmarkCodePrefix+"redisonly")
+				return httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, target, nil)
+			},
+			expectedCode: http.StatusNotFound,
+			expectedResp: response.NewErrorResponse("URL not found", ""),
+		},
 	}
 
 	for _, tc := range testcases {
@@ -107,7 +145,11 @@ func TestUrlShorten_RedirectUrl(t *testing.T) {
 			t.Parallel()
 			mockRedis := redisPkg.InitMockRedis(t)
 			mockRedis.Set(t.Context(), tc.code, tc.url, 0)
-			mockDb := sqldb.InitMockDatabase(t)
+			setupMockDb := tc.setupMockDb
+			if setupMockDb == nil {
+				setupMockDb = sqldb.InitMockDatabase
+			}
+			mockDb := setupMockDb(t)
 			mockJwt := jwt_mocks.NewJwtUtil(t)
 			testApiEngine := api.NewEngine(&api.Config{}, mockRedis, mockDb, mockJwt)
 			rec, req := tc.setupRequest()

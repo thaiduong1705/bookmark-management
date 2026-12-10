@@ -15,11 +15,12 @@ import (
 func TestUrlShortenService_GetUrl(t *testing.T) {
 	t.Parallel()
 	testcases := []struct {
-		name        string
-		code        string
-		setupMock   func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository
-		expectedUrl string
-		expectedErr error
+		name                  string
+		code                  string
+		setupMock             func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository
+		setupMockBookmarkRepo func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository
+		expectedUrl           string
+		expectedErr           error
 	}{
 		{
 			name: "success",
@@ -54,24 +55,70 @@ func TestUrlShortenService_GetUrl(t *testing.T) {
 			expectedUrl: "",
 			expectedErr: domain.ErrNotFound,
 		},
+		{
+			name: "code starting with b but without the prefix is a shortened url",
+			code: "bAbc123",
+			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
+				mockRepo := repo_mocks.NewUrlShortenRepository(t)
+				mockRepo.On("GetUrl", ctx, "bAbc123").Return("http://test.com", nil)
+				return mockRepo
+			},
+			expectedUrl: "http://test.com",
+		},
+		{
+			name: "bookmark code is looked up in the bookmark repository only",
+			code: "b-1Z",
+			setupMockBookmarkRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("GetBookmarkByCode", ctx, "b-1Z").Return(&domain.Bookmark{Code: "b-1Z", URL: "http://bookmark.com"}, nil)
+				return mockRepo
+			},
+			expectedUrl: "http://bookmark.com",
+		},
+		{
+			name: "bookmark not found",
+			code: "b-nofound",
+			setupMockBookmarkRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("GetBookmarkByCode", ctx, "b-nofound").Return(nil, domain.ErrNotFound)
+				return mockRepo
+			},
+			expectedErr: domain.ErrNotFound,
+		},
+		{
+			name: "bookmark repo error",
+			code: "b-err",
+			setupMockBookmarkRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
+				mockRepo := repo_mocks.NewBookmarkRepository(t)
+				mockRepo.On("GetBookmarkByCode", ctx, "b-err").Return(nil, errRepo)
+				return mockRepo
+			},
+			expectedErr: errRepo,
+		},
 	}
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
-			mockRepo := tc.setupMock(t, ctx)
-			mockUtil := utils_mocks.NewStringGenerator(t)
-			svc := NewService(mockRepo, mockUtil)
+
+			mockRepo := repo_mocks.NewUrlShortenRepository(t)
+			if tc.setupMock != nil {
+				mockRepo = tc.setupMock(t, ctx)
+			}
+			mockBookmarkSvcRepo := repo_mocks.NewBookmarkRepository(t)
+			if tc.setupMockBookmarkRepo != nil {
+				mockBookmarkSvcRepo = tc.setupMockBookmarkRepo(t, ctx)
+			}
+			svc := NewService(mockRepo, mockBookmarkSvcRepo, utils_mocks.NewStringGenerator(t))
 			url, err := svc.GetUrl(ctx, tc.code)
 			if tc.expectedErr != nil {
 				assert.ErrorIs(t, err, tc.expectedErr)
 				assert.Empty(t, url)
 				return
 			}
-			assert.ErrorIs(t, err, tc.expectedErr)
+			assert.NoError(t, err)
 			assert.Equal(t, tc.expectedUrl, url)
-			mockRepo.AssertCalled(t, "GetUrl", ctx, tc.code)
 		})
 	}
 }
