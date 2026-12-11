@@ -112,8 +112,8 @@ func (e *engine) initRoutes() {
 
 	privateV1 := e.app.Group("/v1", authMid.Auth())
 	{
-		privateV1.GET("/info", userHandler.GetMyInfo)
-		privateV1.PUT("/info", userHandler.UpdateMyInfo)
+		privateV1.GET("/self/info", userHandler.GetMyInfo)
+		privateV1.PUT("/self/info", userHandler.UpdateMyInfo)
 
 		privateV1.POST("/bookmarks", bookmarkHandler.CreateBookmark)
 		privateV1.GET("/bookmarks", bookmarkHandler.GetBookmarks)

@@ -17,8 +17,8 @@ type bookmarkCache struct {
 }
 
 const (
-	bookmarksCacheGroupFormat = "bookmarks:userID=%s" // bookmark:userID=<user_id>
-	bookmarksCacheKeyFormat   = "page=%d:limit=%d"
+	bookmarksCacheGroupFormat = "bookmarks:userID=%s"                   // bookmark:userID=<user_id>
+	bookmarksCacheKeyFormat   = "page=%d:limit=%d:sort=%s:sortOrder=%s" // page=<page>:limit=<limit>:sort=<sort>:sortOrder=<sort_order>
 	expTime                   = 1 * time.Hour
 )
 
@@ -37,7 +37,7 @@ func NewBookmarkCache(svc Service, c cache.Cache) Service {
 
 func (bc *bookmarkCache) GetBookmarks(ctx context.Context, userID string, filter domain.BookmarkFilter) ([]*domain.Bookmark, int, error) {
 	groupName := fmt.Sprintf(bookmarksCacheGroupFormat, userID)
-	keyName := fmt.Sprintf(bookmarksCacheKeyFormat, filter.Page, filter.Limit)
+	keyName := fmt.Sprintf(bookmarksCacheKeyFormat, filter.Page, filter.EffectiveLimit(), filter.SortBy, filter.SortOrder)
 
 	// cache hit
 	cacheData, err := bc.c.GetCache(ctx, groupName, keyName)

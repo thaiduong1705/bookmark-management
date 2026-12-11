@@ -20,15 +20,17 @@ func TestBookmarkCache_GetBookmarks(t *testing.T) {
 	t.Parallel()
 
 	userID := "u1"
-	filter := domain.BookmarkFilter{Page: 2, Limit: 1}
+	filter := domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCreatedAt, SortOrder: domain.SortDesc}
 	bookmarks := []*domain.Bookmark{{UserID: userID, Code: "abc1234", URL: "ytb.com"}}
 	count := 21
 	cached := cachedBookmarks{Bookmarks: bookmarks, Count: count}
 	groupName := "bookmarks:userID=u1"
-	keyName := "page=2:limit=1"
+	keyName := "page=2:limit=1:sort=created_at:sortOrder=desc"
 
 	testcases := []struct {
 		name string
+
+		filter *domain.BookmarkFilter // overrides the default filter when set
 
 		setupMockSvc   func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService
 		setupMockCache func(t *testing.T, ctx context.Context) *repo_mocks.CacheRepository
@@ -160,13 +162,37 @@ func TestBookmarkCache_GetBookmarks(t *testing.T) {
 			expectedList:  bookmarks,
 			expectedCount: count,
 		},
+		{
+			name:   "different sort uses a different cache key",
+			filter: &domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: domain.SortAsc},
+			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
+				mockSvc := svc_mocks.NewBookmarkService(t)
+				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: domain.SortAsc}).Return(bookmarks, count, nil).Once()
+				return mockSvc
+			},
+			setupMockCache: func(t *testing.T, ctx context.Context) *repo_mocks.CacheRepository {
+				sortedKey := "page=2:limit=1:sort=code:sortOrder=asc"
+				mockCache := repo_mocks.NewCacheRepository(t)
+				mockCache.On("GetCache", ctx, groupName, sortedKey).Return(nil, redis.Nil).Once()
+				data, err := json.Marshal(cachedBookmarks{Bookmarks: bookmarks, Count: count})
+				assert.NoError(t, err)
+				mockCache.On("SetCache", ctx, groupName, sortedKey, data, 1*time.Hour).Return(nil).Once()
+				return mockCache
+			},
+			expectedList:  bookmarks,
+			expectedCount: count,
+		},
 	}
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
+			f := filter
+			if tc.filter != nil {
+				f = *tc.filter
+			}
 			cacheSvc := NewBookmarkCache(tc.setupMockSvc(t, t.Context()), tc.setupMockCache(t, t.Context()))
-			got, gotCount, err := cacheSvc.GetBookmarks(t.Context(), userID, filter)
+			got, gotCount, err := cacheSvc.GetBookmarks(t.Context(), userID, f)
 
 			if tc.expectedErr != nil {
 				assert.Equal(t, tc.expectedErr, err)

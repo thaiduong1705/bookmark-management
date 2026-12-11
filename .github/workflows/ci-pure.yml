@@ -30,11 +30,11 @@ jobs:
         run: make docker-build
 
       - name: login docker
-#        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.ref_type == 'tag' }}
         run: make docker-login
         env:
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: push image
-#        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.ref_type == 'tag' }}
         run: make docker-push
