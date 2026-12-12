@@ -3,22 +3,19 @@ package bookmark
 import (
 	"bookmark-management/internal/domain"
 	"context"
-	"errors"
 	"fmt"
 )
 
-// CreateBookmark stores b under a random short code, retrying with a new code when it is taken.
+// CreateBookmark stores b under a short code: domain.BookmarkCodePrefix followed by the base62 encoding of a sequence number.
 func (s *service) CreateBookmark(ctx context.Context, b *domain.Bookmark) (*domain.Bookmark, error) {
-	code, err := s.strGenUtil.Generate(domain.RandomLength)
+	codeInt, err := s.repo.NextCodeInt(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("generate code: %w", err)
+		return nil, fmt.Errorf("next code int: %w", err)
 	}
-	b.Code = code
+	b.CodeInt = codeInt
+	b.Code = domain.BookmarkCodePrefix + s.strGenUtil.EncodeBase62(uint64(codeInt))
 	created, err := s.repo.CreateBookmark(ctx, b)
-	if errors.Is(err, domain.ErrAlreadyExists) {
-		// try again
-		return s.CreateBookmark(ctx, b)
-	} else if err != nil {
+	if err != nil {
 		return nil, fmt.Errorf("create bookmark: %w", err)
 	}
 

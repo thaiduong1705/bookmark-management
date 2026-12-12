@@ -59,7 +59,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			query:  "",
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{}).Return(bookmarks, 2, nil).Once()
+				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 1, Limit: 20, SortBy: "created_at", SortOrder: "desc"}).Return(bookmarks, 2, nil).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusOK,
@@ -74,7 +74,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			query:  "",
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{}).Return([]*domain.Bookmark{}, 0, nil).Once()
+				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 1, Limit: 20, SortBy: "created_at", SortOrder: "desc"}).Return([]*domain.Bookmark{}, 0, nil).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusOK,
@@ -149,7 +149,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			query:  "",
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{}).Return(nil, -1, serviceError).Once()
+				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 1, Limit: 20, SortBy: "created_at", SortOrder: "desc"}).Return(nil, -1, serviceError).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusInternalServerError,

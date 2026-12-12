@@ -1,0 +1,1 @@
+ALTER TABLE IF EXISTS bookmarks DROP COLUMN IF EXISTS code_int;

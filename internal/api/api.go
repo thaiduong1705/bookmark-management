@@ -8,6 +8,7 @@ import (
 	urlshortenhandler "bookmark-management/internal/handler/url"
 	userhandler "bookmark-management/internal/handler/user"
 	bookmarkrepo "bookmark-management/internal/repository/bookmark"
+	"bookmark-management/internal/repository/cache"
 	healthcheckrepo "bookmark-management/internal/repository/healthcheck"
 	urlshortenrepo "bookmark-management/internal/repository/url"
 	userrepo "bookmark-management/internal/repository/user"
@@ -76,21 +77,24 @@ func (e *engine) initRoutes() {
 	strGenUtil := utils.NewStringGenerator()
 	passwordUtil := utils.NewPasswordUtil()
 
+	redisCacheRepo := cache.NewRedisCache(e.rdb)
+
 	healthRepo := healthcheckrepo.NewRepository(e.rdb, e.db)
 	healthService := healthcheckservice.NewService(e.cfg.ServiceName, e.cfg.InstanceId, healthRepo)
 	healthHandler := healthcheckhandler.NewHandler(healthService)
 
+	bookmarkRepo := bookmarkrepo.NewRepository(e.db)
+	bookmarkService := bookmarkservice.NewService(bookmarkRepo, strGenUtil)
+	bookmarkServiceCache := bookmarkservice.NewBookmarkCache(bookmarkService, redisCacheRepo)
+	bookmarkHandler := bookmarkhandler.NewHandler(bookmarkServiceCache)
+
 	urlShortenRepo := urlshortenrepo.NewRepository(e.rdb)
-	urlShortenService := urlshortenservice.NewService(urlShortenRepo, strGenUtil)
+	urlShortenService := urlshortenservice.NewService(urlShortenRepo, bookmarkRepo, strGenUtil)
 	urlShortenHandler := urlshortenhandler.NewHandler(urlShortenService)
 
 	userRepo := userrepo.NewRepository(e.db)
 	userService := userservice.NewService(userRepo, passwordUtil, e.jwtU)
 	userHandler := userhandler.NewHandler(userService, passwordUtil)
-
-	bookmarkRepo := bookmarkrepo.NewRepository(e.db)
-	bookmarkService := bookmarkservice.NewService(bookmarkRepo, strGenUtil)
-	bookmarkHandler := bookmarkhandler.NewHandler(bookmarkService)
 
 	docs.SwaggerInfo.BasePath = e.cfg.BasePath
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
@@ -108,8 +112,8 @@ func (e *engine) initRoutes() {
 
 	privateV1 := e.app.Group("/v1", authMid.Auth())
 	{
-		privateV1.GET("/info", userHandler.GetMyInfo)
-		privateV1.PUT("/info", userHandler.UpdateMyInfo)
+		privateV1.GET("/self/info", userHandler.GetMyInfo)
+		privateV1.PUT("/self/info", userHandler.UpdateMyInfo)
 
 		privateV1.POST("/bookmarks", bookmarkHandler.CreateBookmark)
 		privateV1.GET("/bookmarks", bookmarkHandler.GetBookmarks)
