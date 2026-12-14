@@ -10,6 +10,7 @@ import (
 // Service contains the bookmark business logic.
 type Service interface {
 	CreateBookmark(ctx context.Context, b *domain.Bookmark) (*domain.Bookmark, error)
+	GetBookmarkByCode(ctx context.Context, code string) (*domain.Bookmark, error)
 	GetBookmarks(ctx context.Context, userID string, filter domain.BookmarkFilter) ([]*domain.Bookmark, int, error)
 	UpdateBookmark(ctx context.Context, b *domain.Bookmark) error
 	DeleteBookmark(ctx context.Context, id, userID string) error

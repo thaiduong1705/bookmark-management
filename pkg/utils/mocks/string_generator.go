@@ -44,6 +44,57 @@ func (_m *StringGenerator) EXPECT() *StringGenerator_Expecter {
 	return &StringGenerator_Expecter{mock: &_m.Mock}
 }
 
+// EncodeBase62 provides a mock function for the type StringGenerator
+func (_mock *StringGenerator) EncodeBase62(n uint64) string {
+	ret := _mock.Called(n)
+
+	if len(ret) == 0 {
+		panic("no return value specified for EncodeBase62")
+	}
+
+	var r0 string
+	if returnFunc, ok := ret.Get(0).(func(uint64) string); ok {
+		r0 = returnFunc(n)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	return r0
+}
+
+// StringGenerator_EncodeBase62_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EncodeBase62'
+type StringGenerator_EncodeBase62_Call struct {
+	*mock.Call
+}
+
+// EncodeBase62 is a helper method to define mock.On call
+//   - n uint64
+func (_e *StringGenerator_Expecter) EncodeBase62(n any) *StringGenerator_EncodeBase62_Call {
+	return &StringGenerator_EncodeBase62_Call{Call: _e.mock.On("EncodeBase62", n)}
+}
+
+func (_c *StringGenerator_EncodeBase62_Call) Run(run func(n uint64)) *StringGenerator_EncodeBase62_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 uint64
+		if args[0] != nil {
+			arg0 = args[0].(uint64)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *StringGenerator_EncodeBase62_Call) Return(s string) *StringGenerator_EncodeBase62_Call {
+	_c.Call.Return(s)
+	return _c
+}
+
+func (_c *StringGenerator_EncodeBase62_Call) RunAndReturn(run func(n uint64) string) *StringGenerator_EncodeBase62_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Generate provides a mock function for the type StringGenerator
 func (_mock *StringGenerator) Generate(length int) (string, error) {
 	ret := _mock.Called(length)

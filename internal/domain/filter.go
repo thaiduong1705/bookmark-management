@@ -20,7 +20,7 @@ const (
 )
 
 // EffectiveLimit returns Limit, defaulted when unset and capped at MaxLimit.
-func (f BaseFilter) EffectiveLimit() int {
+func (f *BaseFilter) EffectiveLimit() int {
 	if f.Limit == -1 {
 		return -1
 	}
@@ -31,6 +31,18 @@ func (f BaseFilter) EffectiveLimit() int {
 }
 
 // Offset returns the number of rows to skip for the requested page.
-func (f BaseFilter) Offset() int {
+func (f *BaseFilter) Offset() int {
 	return (max(f.Page, 1) - 1) * f.EffectiveLimit()
+}
+
+// Normalized ensures the filter has valid values, defaulting when necessary.
+func (f *BaseFilter) Normalized(defaultSortBy string) {
+	f.Page = max(f.Page, 1)
+	f.Limit = f.EffectiveLimit()
+	if f.SortBy == "" {
+		f.SortBy = defaultSortBy
+	}
+	if f.SortOrder == "" {
+		f.SortOrder = SortDesc
+	}
 }

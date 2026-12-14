@@ -1,6 +1,7 @@
 package url
 
 import (
+	"bookmark-management/internal/repository/bookmark"
 	urlShortenRepo "bookmark-management/internal/repository/url"
 	"bookmark-management/pkg/utils"
 	"context"
@@ -13,14 +14,16 @@ type Service interface {
 }
 
 type service struct {
-	repo       urlShortenRepo.Repository
-	strGenUtil utils.StringGenerator
+	repo         urlShortenRepo.Repository
+	repoBookmark bookmark.Repository
+	strGenUtil   utils.StringGenerator
 }
 
 // NewService creates a Service.
-func NewService(repo urlShortenRepo.Repository, strGenUtil utils.StringGenerator) Service {
+func NewService(repo urlShortenRepo.Repository, repobookmark bookmark.Repository, strGenUtil utils.StringGenerator) Service {
 	return &service{
-		repo:       repo,
-		strGenUtil: strGenUtil,
+		repo:         repo,
+		strGenUtil:   strGenUtil,
+		repoBookmark: repobookmark,
 	}
 }

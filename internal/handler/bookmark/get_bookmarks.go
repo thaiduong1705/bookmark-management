@@ -45,6 +45,9 @@ func (h *handler) GetBookmarks(c *gin.Context) {
 		SortBy:    req.SortBy,
 		SortOrder: req.SortOrder,
 	}
+
+	filter.Normalized(domain.BookmarkSortCreatedAt)
+
 	bookmarks, total, err := h.svc.GetBookmarks(c, userID, filter)
 	if err != nil {
 		log.Error().Err(err).Msg("get bookmarks failed")

@@ -25,7 +25,7 @@ import (
 // @Failure      404      {object}  response.ErrorResponse  "My info not found"
 // @Failure      409      {object}  response.ErrorResponse  "User already exists"
 // @Failure      500      {object}  response.ErrorResponse  "Internal server error"
-// @Router       /v1/info [put]
+// @Router       /v1/self/info [put]
 func (h *handler) UpdateMyInfo(c *gin.Context) {
 	userId := c.GetString(domain.UserIDKey)
 	if userId == "" {

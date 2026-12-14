@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -19,7 +20,7 @@ import (
 
 const (
 	seededBookmarkID          = "5b0c3d1e-7a4f-4c52-9b8e-2f6a1d9c0e11"
-	seededBookmarkCode        = "abc1234"
+	seededBookmarkCode        = domain.BookmarkCodePrefix + "abc1234"
 	seededBookmarkURL         = "https://example.com/seeded"
 	seededBookmarkDescription = "seeded description"
 )
@@ -81,7 +82,8 @@ func TestBookmark_CreateBookmark(t *testing.T) {
 			assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
 			// The ID, code and timestamps are generated, so only check that they are present.
 			assert.NotEmpty(t, resp.Data.ID)
-			assert.Len(t, resp.Data.Code, domain.RandomLength)
+			assert.True(t, strings.HasPrefix(resp.Data.Code, domain.BookmarkCodePrefix), "code %q must start with %q", resp.Data.Code, domain.BookmarkCodePrefix)
+			assert.Greater(t, len(resp.Data.Code), len(domain.BookmarkCodePrefix))
 			assert.NotEmpty(t, resp.Data.CreatedAt)
 			assert.NotEmpty(t, resp.Data.UpdatedAt)
 			assert.Equal(t, tc.expectedData.URL, resp.Data.URL)

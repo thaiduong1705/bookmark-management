@@ -74,3 +74,12 @@ packages:
         config:
           structname: BookmarkRepository
           filename: bookmark.go
+  bookmark-management/internal/repository/cache:
+    config:
+      dir: internal/repository/mocks
+      pkgname: repo_mocks
+    interfaces:
+      Cache:
+        config:
+          structname: CacheRepository
+          filename: cache.go

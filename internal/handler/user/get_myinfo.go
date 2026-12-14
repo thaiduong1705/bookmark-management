@@ -20,7 +20,7 @@ import (
 // @Success      200  {object}  MyInfoResponse          "My info"
 // @Failure      401  {object}  response.ErrorResponse  "Unauthorized"
 // @Failure      500  {object}  response.ErrorResponse  "Internal server error"
-// @Router       /v1/info [get]
+// @Router       /v1/self/info [get]
 func (h *handler) GetMyInfo(c *gin.Context) {
 	userId := c.GetString(domain.UserIDKey)
 	if userId == "" {

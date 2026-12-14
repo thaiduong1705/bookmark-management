@@ -157,7 +157,7 @@ func TestUser_GetMyInfo(t *testing.T) {
 			setupMockDb:  setupDbWithUser,
 			setupMockJwt: setupJwtValidToken,
 			setupRequest: func() (*httptest.ResponseRecorder, *http.Request) {
-				req := httptest.NewRequest(http.MethodGet, "/v1/info", nil)
+				req := httptest.NewRequest(http.MethodGet, "/v1/self/info", nil)
 				req.Header.Set("Authorization", "Bearer "+accessToken)
 				return httptest.NewRecorder(), req
 			},
@@ -208,7 +208,7 @@ func TestUser_UpdateMyInfo(t *testing.T) {
 			setupMockJwt: setupJwtValidToken,
 			setupRequest: func() (*httptest.ResponseRecorder, *http.Request) {
 				body, _ := json.Marshal(user.UpdateMyInfoRequest{Email: "new@gmail.com", DisplayName: "new name"})
-				req := httptest.NewRequest(http.MethodPut, "/v1/info", bytes.NewBuffer(body))
+				req := httptest.NewRequest(http.MethodPut, "/v1/self/info", bytes.NewBuffer(body))
 				req.Header.Set("Content-Type", "application/json")
 				req.Header.Set("Authorization", "Bearer "+accessToken)
 				return httptest.NewRecorder(), req
