@@ -83,3 +83,12 @@ packages:
         config:
           structname: CacheRepository
           filename: cache.go
+  bookmark-management/internal/repository/ratelimit:
+    config:
+      dir: internal/repository/mocks
+      pkgname: repo_mocks
+    interfaces:
+      Repository:
+        config:
+          structname: RateLimitRepository
+          filename: ratelimit.go

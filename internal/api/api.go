@@ -10,6 +10,7 @@ import (
 	bookmarkrepo "bookmark-management/internal/repository/bookmark"
 	"bookmark-management/internal/repository/cache"
 	healthcheckrepo "bookmark-management/internal/repository/healthcheck"
+	"bookmark-management/internal/repository/ratelimit"
 	urlshortenrepo "bookmark-management/internal/repository/url"
 	userrepo "bookmark-management/internal/repository/user"
 	bookmarkservice "bookmark-management/internal/service/bookmark"
@@ -72,6 +73,8 @@ func (e *engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (e *engine) initRoutes() {
+	rtRepo := ratelimit.NewRatelimitRepository(e.rdb)
+	rtMid := middleware.NewRateLimit(rtRepo)
 	authMid := middleware.NewAuthMiddleware(e.jwtU)
 
 	strGenUtil := utils.NewStringGenerator()
@@ -110,7 +113,7 @@ func (e *engine) initRoutes() {
 		v1.POST("/users/login", userHandler.Login)
 	}
 
-	privateV1 := e.app.Group("/v1", authMid.Auth())
+	privateV1 := e.app.Group("/v1", authMid.Auth(), rtMid.CheckRateLimit())
 	{
 		privateV1.GET("/self/info", userHandler.GetMyInfo)
 		privateV1.PUT("/self/info", userHandler.UpdateMyInfo)
