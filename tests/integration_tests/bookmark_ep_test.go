@@ -1,10 +1,11 @@
 package integration_tests
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/api"
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/bookmark"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	jwt_mocks "github.com/thaiduong1705/common_pkgs/jwt/mocks"
 	redisPkg "github.com/thaiduong1705/common_pkgs/redis"
 	"github.com/thaiduong1705/common_pkgs/sqldb"
@@ -130,7 +131,7 @@ func TestBookmark_GetBookmarks(t *testing.T) {
 					Description: seededBookmarkDescription,
 				},
 			},
-			expectedPagination: bookmark.PaginationData{Page: 1, Limit: domain.DefaultLimit, Total: 1},
+			expectedPagination: bookmark.PaginationData{Page: 1, Limit: dbutil.DefaultLimit, Total: 1},
 		},
 	}
 	for _, tc := range testcases {

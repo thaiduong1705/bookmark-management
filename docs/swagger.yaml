@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  bookmark.BookmarkData:
+  internal_handler_bookmark.BookmarkData:
     properties:
       code:
         type: string
@@ -15,14 +15,14 @@ definitions:
       url:
         type: string
     type: object
-  bookmark.BookmarkResponse:
+  internal_handler_bookmark.BookmarkResponse:
     properties:
       data:
-        $ref: '#/definitions/bookmark.BookmarkData'
+        $ref: '#/definitions/internal_handler_bookmark.BookmarkData'
       message:
         type: string
     type: object
-  bookmark.CreateBookmarkRequest:
+  internal_handler_bookmark.CreateBookmarkRequest:
     properties:
       description:
         type: string
@@ -31,16 +31,16 @@ definitions:
     required:
     - url
     type: object
-  bookmark.GetBookmarksResponse:
+  internal_handler_bookmark.GetBookmarksResponse:
     properties:
       data:
         items:
-          $ref: '#/definitions/bookmark.BookmarkData'
+          $ref: '#/definitions/internal_handler_bookmark.BookmarkData'
         type: array
       pagination:
-        $ref: '#/definitions/bookmark.PaginationData'
+        $ref: '#/definitions/internal_handler_bookmark.PaginationData'
     type: object
-  bookmark.PaginationData:
+  internal_handler_bookmark.PaginationData:
     properties:
       limit:
         type: integer
@@ -49,7 +49,7 @@ definitions:
       total:
         type: integer
     type: object
-  bookmark.UpdateBookmarkRequest:
+  internal_handler_bookmark.UpdateBookmarkRequest:
     properties:
       description:
         type: string
@@ -58,13 +58,31 @@ definitions:
     required:
     - url
     type: object
-  healthcheck.CheckResponse:
+  internal_handler_healthcheck.CheckResponse:
     properties:
       instance_id:
         type: string
       message:
         type: string
       service_name:
+        type: string
+    type: object
+  internal_handler_url.CreateRequest:
+    properties:
+      exp:
+        maximum: 84600
+        minimum: 0
+        type: integer
+      url:
+        type: string
+    required:
+    - url
+    type: object
+  internal_handler_url.CreateResponse:
+    properties:
+      code:
+        type: string
+      message:
         type: string
     type: object
   response.ErrorResponse:
@@ -76,24 +94,6 @@ definitions:
     type: object
   response.Message:
     properties:
-      message:
-        type: string
-    type: object
-  url.CreateRequest:
-    properties:
-      exp:
-        maximum: 84600
-        minimum: 0
-        type: integer
-      url:
-        type: string
-    required:
-    - url
-    type: object
-  url.CreateResponse:
-    properties:
-      code:
-        type: string
       message:
         type: string
     type: object
@@ -112,7 +112,7 @@ paths:
         "200":
           description: Service is healthy
           schema:
-            $ref: '#/definitions/healthcheck.CheckResponse'
+            $ref: '#/definitions/internal_handler_healthcheck.CheckResponse'
         "500":
           description: Service is unhealthy
           schema:
@@ -158,7 +158,7 @@ paths:
         "200":
           description: Page of bookmarks
           schema:
-            $ref: '#/definitions/bookmark.GetBookmarksResponse'
+            $ref: '#/definitions/internal_handler_bookmark.GetBookmarksResponse'
         "400":
           description: Invalid request
           schema:
@@ -187,14 +187,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/bookmark.CreateBookmarkRequest'
+          $ref: '#/definitions/internal_handler_bookmark.CreateBookmarkRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created bookmark
           schema:
-            $ref: '#/definitions/bookmark.BookmarkResponse'
+            $ref: '#/definitions/internal_handler_bookmark.BookmarkResponse'
         "400":
           description: Invalid request
           schema:
@@ -265,7 +265,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/bookmark.UpdateBookmarkRequest'
+          $ref: '#/definitions/internal_handler_bookmark.UpdateBookmarkRequest'
       produces:
       - application/json
       responses:
@@ -304,14 +304,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/url.CreateRequest'
+          $ref: '#/definitions/internal_handler_url.CreateRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Generated short code
           schema:
-            $ref: '#/definitions/url.CreateResponse'
+            $ref: '#/definitions/internal_handler_url.CreateResponse'
         "400":
           description: Invalid request
           schema:

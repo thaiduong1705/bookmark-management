@@ -3,7 +3,7 @@ package integration_tests
 import (
 	"bookmark-management/internal/api"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	urlshortenhandler "bookmark-management/internal/handler/url"
 	jwt_mocks "github.com/thaiduong1705/common_pkgs/jwt/mocks"
 	redisPkg "github.com/thaiduong1705/common_pkgs/redis"

@@ -1,7 +1,7 @@
 package bookmark
 
 import (
-	"bookmark-management/internal/domain"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -29,7 +29,7 @@ func TestRepository_GetBookmarkByCode(t *testing.T) {
 			name:        "code not found",
 			setupDb:     setupDb,
 			code:        "missing",
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name: "db error",

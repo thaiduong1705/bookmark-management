@@ -1,8 +1,10 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"bytes"
 	"context"
@@ -117,7 +119,7 @@ func TestBookmarkHandler_CreateBookmark(t *testing.T) {
 			body:   `{"url":"https://example.com/page","description":"my page"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("CreateBookmark", ctx, input).Return(nil, domain.ErrInvalidInput).Once()
+				mockSvc.On("CreateBookmark", ctx, input).Return(nil, dbutil.ErrInvalidInput).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusBadRequest,
@@ -144,7 +146,7 @@ func TestBookmarkHandler_CreateBookmark(t *testing.T) {
 			ginCtx, _ := gin.CreateTestContext(rec)
 			ginCtx.Request = httptest.NewRequest(http.MethodPost, "/v1/bookmarks", bytes.NewBufferString(tc.body))
 			if tc.userID != "" {
-				ginCtx.Set(domain.UserIDKey, tc.userID)
+				ginCtx.Set(jwt.UserIDKey, tc.userID)
 			}
 
 			mockSvc := tc.setupMockSvc(t, ginCtx)

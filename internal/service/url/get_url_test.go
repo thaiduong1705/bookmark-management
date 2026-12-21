@@ -1,6 +1,7 @@
 package url
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	repo_mocks "bookmark-management/internal/repository/mocks"
 	utils_mocks "github.com/thaiduong1705/common_pkgs/utils/mocks"
@@ -49,11 +50,11 @@ func TestUrlShortenService_GetUrl(t *testing.T) {
 			code: "nofound",
 			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
 				mockRepo := repo_mocks.NewUrlShortenRepository(t)
-				mockRepo.On("GetUrl", ctx, "nofound").Return("", domain.ErrNotFound)
+				mockRepo.On("GetUrl", ctx, "nofound").Return("", dbutil.ErrNotFound)
 				return mockRepo
 			},
 			expectedUrl: "",
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name: "code starting with b but without the prefix is a shortened url",
@@ -80,10 +81,10 @@ func TestUrlShortenService_GetUrl(t *testing.T) {
 			code: "b-nofound",
 			setupMockBookmarkRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
-				mockRepo.On("GetBookmarkByCode", ctx, "b-nofound").Return(nil, domain.ErrNotFound)
+				mockRepo.On("GetBookmarkByCode", ctx, "b-nofound").Return(nil, dbutil.ErrNotFound)
 				return mockRepo
 			},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name: "bookmark repo error",

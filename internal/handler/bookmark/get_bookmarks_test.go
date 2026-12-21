@@ -1,8 +1,10 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"context"
 	"encoding/json"
@@ -43,7 +45,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			query:  "page=2&limit=10&sort_by=code&sort_order=asc",
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				filter := domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Page: 2, Limit: 10, SortBy: "code", SortOrder: "asc"}}
+				filter := domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Page: 2, Limit: 10, SortBy: "code", SortOrder: "asc"}}
 				mockSvc.On("GetBookmarks", ctx, userID, filter).Return(bookmarks, 21, nil).Once()
 				return mockSvc
 			},
@@ -65,7 +67,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			expectedCode: http.StatusOK,
 			expectedResp: GetBookmarksResponse{
 				Data:       expectedData,
-				Pagination: PaginationData{Page: 1, Limit: domain.DefaultLimit, Total: 2},
+				Pagination: PaginationData{Page: 1, Limit: dbutil.DefaultLimit, Total: 2},
 			},
 		},
 		{
@@ -80,7 +82,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			expectedCode: http.StatusOK,
 			expectedResp: GetBookmarksResponse{
 				Data:       []BookmarkData{},
-				Pagination: PaginationData{Page: 1, Limit: domain.DefaultLimit, Total: 0},
+				Pagination: PaginationData{Page: 1, Limit: dbutil.DefaultLimit, Total: 0},
 			},
 		},
 		{
@@ -164,7 +166,7 @@ func TestBookmarkHandler_GetBookmarks(t *testing.T) {
 			ginCtx, _ := gin.CreateTestContext(rec)
 			ginCtx.Request = httptest.NewRequest(http.MethodGet, "/v1/bookmarks?"+tc.query, nil)
 			if tc.userID != "" {
-				ginCtx.Set(domain.UserIDKey, tc.userID)
+				ginCtx.Set(jwt.UserIDKey, tc.userID)
 			}
 
 			mockSvc := tc.setupMockSvc(t, ginCtx)

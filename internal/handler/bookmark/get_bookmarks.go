@@ -1,8 +1,9 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/jwt"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -26,7 +27,7 @@ import (
 // @Failure      500         {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/bookmarks [get]
 func (h *handler) GetBookmarks(c *gin.Context) {
-	userID := c.GetString(domain.UserIDKey)
+	userID := c.GetString(jwt.UserIDKey)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
 		return

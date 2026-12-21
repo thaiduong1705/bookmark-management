@@ -1,6 +1,7 @@
 package url
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	"context"
 	"errors"
@@ -16,7 +17,7 @@ func (svc *service) CreateUrl(ctx context.Context, url string, expr int) (string
 
 	// check if the code exists, recursive it
 	_, err = svc.repo.GetUrl(ctx, code)
-	if err != nil && !errors.Is(err, domain.ErrNotFound) {
+	if err != nil && !errors.Is(err, dbutil.ErrNotFound) {
 		return "", fmt.Errorf("check code exists: %w", err)
 	} else if err == nil {
 		return svc.CreateUrl(ctx, url, expr)

@@ -2,7 +2,7 @@ package bookmark
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 )
 
 // CreateBookmarkRequest is the request body for creating a bookmark.

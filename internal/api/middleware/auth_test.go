@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	commonjwt "github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/response"
 	jwt_mocks "github.com/thaiduong1705/common_pkgs/jwt/mocks"
 	"encoding/json"
 	"errors"
@@ -139,7 +139,7 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 			router := gin.New()
 			router.Use(NewAuthMiddleware(mockJwt).Auth())
 			router.GET("/protected", func(c *gin.Context) {
-				c.JSON(http.StatusOK, gin.H{"userId": c.GetString(domain.UserIDKey)})
+				c.JSON(http.StatusOK, gin.H{"userId": c.GetString(commonjwt.UserIDKey)})
 			})
 
 			req := httptest.NewRequest(http.MethodGet, "/protected", nil)

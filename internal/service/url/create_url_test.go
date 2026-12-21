@@ -1,6 +1,7 @@
 package url
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	repo_mocks "bookmark-management/internal/repository/mocks"
 	utils_mocks "github.com/thaiduong1705/common_pkgs/utils/mocks"
@@ -34,7 +35,7 @@ func TestUrlShortenService_CreateUrl(t *testing.T) {
 			expr: 1,
 			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
 				mockRepo := repo_mocks.NewUrlShortenRepository(t)
-				mockRepo.On("GetUrl", ctx, "abc1234").Return("", domain.ErrNotFound)
+				mockRepo.On("GetUrl", ctx, "abc1234").Return("", dbutil.ErrNotFound)
 				mockRepo.On("CreateUrl",
 					ctx,
 					"abc1234",
@@ -58,7 +59,7 @@ func TestUrlShortenService_CreateUrl(t *testing.T) {
 			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
 				mockRepo := repo_mocks.NewUrlShortenRepository(t)
 				mockRepo.On("GetUrl", ctx, "abc1234").Return("http://other.com", nil).Once()
-				mockRepo.On("GetUrl", ctx, "xyz5678").Return("", domain.ErrNotFound).Once()
+				mockRepo.On("GetUrl", ctx, "xyz5678").Return("", dbutil.ErrNotFound).Once()
 				mockRepo.On("CreateUrl", ctx, "xyz5678", "http://test.com", 1).Return(nil).Once()
 				return mockRepo
 			},
@@ -110,7 +111,7 @@ func TestUrlShortenService_CreateUrl(t *testing.T) {
 			expr: 1,
 			setupMock: func(t *testing.T, ctx context.Context) *repo_mocks.UrlShortenRepository {
 				mockRepo := repo_mocks.NewUrlShortenRepository(t)
-				mockRepo.On("GetUrl", ctx, "repoerr").Return("", domain.ErrNotFound)
+				mockRepo.On("GetUrl", ctx, "repoerr").Return("", dbutil.ErrNotFound)
 				mockRepo.On("CreateUrl",
 					ctx,
 					"repoerr",

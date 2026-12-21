@@ -8,7 +8,7 @@ migrate:
 	go run ./cmd/migrations/main.go
 
 swagger:
-	swag init -g cmd/api/main.go
+	swag init -g cmd/api/main.go --parseDependency --parseInternal
 
 # Mocks use mockery v3: go install github.com/vektra/mockery/v3@latest
 mocks:

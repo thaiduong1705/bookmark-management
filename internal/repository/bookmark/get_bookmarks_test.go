@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	"fmt"
 	"testing"
@@ -54,84 +55,84 @@ func TestRepository_GetBookmarks(t *testing.T) {
 			name:        "sort by created_at ascending",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: domain.BookmarkSortCreatedAt, SortOrder: domain.SortAsc}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: domain.BookmarkSortCreatedAt, SortOrder: dbutil.SortAsc}},
 			expectedIDs: []string{bm1, bm2},
 		},
 		{
 			name:        "sort by code ascending",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: domain.BookmarkSortCode, SortOrder: domain.SortAsc}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: domain.BookmarkSortCode, SortOrder: dbutil.SortAsc}},
 			expectedIDs: []string{bm1, bm2},
 		},
 		{
 			name:        "sort by url descending",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: domain.BookmarkSortURL, SortOrder: domain.SortDesc}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: domain.BookmarkSortURL, SortOrder: dbutil.SortDesc}},
 			expectedIDs: []string{bm2, bm1},
 		},
 		{
 			name:        "unknown sort column falls back to created_at, keeping the order",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: "nonexistent", SortOrder: domain.SortAsc}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: "nonexistent", SortOrder: dbutil.SortAsc}},
 			expectedIDs: []string{bm1, bm2},
 		},
 		{
 			name:        "sql injection in sort column falls back to created_at",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: "code; DROP TABLE bookmarks;--", SortOrder: domain.SortAsc}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: "code; DROP TABLE bookmarks;--", SortOrder: dbutil.SortAsc}},
 			expectedIDs: []string{bm1, bm2},
 		},
 		{
 			name:        "unknown sort order falls back to desc",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{SortBy: domain.BookmarkSortCode, SortOrder: "sideways"}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{SortBy: domain.BookmarkSortCode, SortOrder: "sideways"}},
 			expectedIDs: []string{bm2, bm1},
 		},
 		{
 			name:        "limit",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Limit: 1}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Limit: 1}},
 			expectedIDs: []string{bm2},
 		},
 		{
 			name:        "limit and page",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Limit: 1, Page: 2}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Limit: 1, Page: 2}},
 			expectedIDs: []string{bm1},
 		},
 		{
 			name:        "page past the end",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Page: 10}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Page: 10}},
 			expectedIDs: []string{},
 		},
 		{
 			name:        "page below 1 is treated as page 1",
 			setupDb:     setupDb,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Page: -5}},
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Page: -5}},
 			expectedIDs: []string{bm2, bm1},
 		},
 		{
 			name:        "default limit",
 			setupDb:     setupMany,
 			userID:      userA,
-			expectedLen: domain.DefaultLimit,
+			expectedLen: dbutil.DefaultLimit,
 		},
 		{
 			name:        "limit is capped",
 			setupDb:     setupMany,
 			userID:      userA,
-			filter:      domain.BookmarkFilter{BaseFilter: domain.BaseFilter{Limit: 1000}},
-			expectedLen: domain.MaxLimit,
+			filter:      domain.BookmarkFilter{BaseFilter: dbutil.BaseFilter{Limit: 1000}},
+			expectedLen: dbutil.MaxLimit,
 		},
 		{
 			name: "database error",

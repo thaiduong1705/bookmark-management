@@ -29,7 +29,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Service is healthy",
                         "schema": {
-                            "$ref": "#/definitions/healthcheck.CheckResponse"
+                            "$ref": "#/definitions/internal_handler_healthcheck.CheckResponse"
                         }
                     },
                     "500": {
@@ -43,6 +43,11 @@ const docTemplate = `{
         },
         "/v1/bookmarks": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "List the bookmarks owned by the user identified by the access token, paginated and sorted.",
                 "produces": [
                     "application/json"
@@ -94,7 +99,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Page of bookmarks",
                         "schema": {
-                            "$ref": "#/definitions/bookmark.GetBookmarksResponse"
+                            "$ref": "#/definitions/internal_handler_bookmark.GetBookmarksResponse"
                         }
                     },
                     "400": {
@@ -115,14 +120,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     }
-                },
+                }
+            },
+            "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
-                ]
-            },
-            "post": {
+                ],
                 "description": "Shorten a URL into a bookmark owned by the user identified by the access token.",
                 "consumes": [
                     "application/json"
@@ -141,7 +146,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/bookmark.CreateBookmarkRequest"
+                            "$ref": "#/definitions/internal_handler_bookmark.CreateBookmarkRequest"
                         }
                     }
                 ],
@@ -149,7 +154,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created bookmark",
                         "schema": {
-                            "$ref": "#/definitions/bookmark.BookmarkResponse"
+                            "$ref": "#/definitions/internal_handler_bookmark.BookmarkResponse"
                         }
                     },
                     "400": {
@@ -170,16 +175,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/v1/bookmarks/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Update the url and description of a bookmark. Both fields are overwritten: url is required, an empty description clears it.",
                 "consumes": [
                     "application/json"
@@ -205,7 +210,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/bookmark.UpdateBookmarkRequest"
+                            "$ref": "#/definitions/internal_handler_bookmark.UpdateBookmarkRequest"
                         }
                     }
                 ],
@@ -240,14 +245,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     }
-                },
+                }
+            },
+            "delete": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
-                ]
-            },
-            "delete": {
+                ],
                 "description": "Delete a bookmark owned by the user identified by the access token.",
                 "produces": [
                     "application/json"
@@ -296,12 +301,7 @@ const docTemplate = `{
                             "$ref": "#/definitions/response.ErrorResponse"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/v1/links/shorten": {
@@ -321,7 +321,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/url.CreateRequest"
+                            "$ref": "#/definitions/internal_handler_url.CreateRequest"
                         }
                     }
                 ],
@@ -329,7 +329,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Generated short code",
                         "schema": {
-                            "$ref": "#/definitions/url.CreateResponse"
+                            "$ref": "#/definitions/internal_handler_url.CreateResponse"
                         }
                     },
                     "400": {
@@ -402,7 +402,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "bookmark.BookmarkData": {
+        "internal_handler_bookmark.BookmarkData": {
             "type": "object",
             "properties": {
                 "code": {
@@ -425,18 +425,18 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.BookmarkResponse": {
+        "internal_handler_bookmark.BookmarkResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/bookmark.BookmarkData"
+                    "$ref": "#/definitions/internal_handler_bookmark.BookmarkData"
                 },
                 "message": {
                     "type": "string"
                 }
             }
         },
-        "bookmark.CreateBookmarkRequest": {
+        "internal_handler_bookmark.CreateBookmarkRequest": {
             "type": "object",
             "required": [
                 "url"
@@ -450,21 +450,21 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.GetBookmarksResponse": {
+        "internal_handler_bookmark.GetBookmarksResponse": {
             "type": "object",
             "properties": {
                 "data": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/bookmark.BookmarkData"
+                        "$ref": "#/definitions/internal_handler_bookmark.BookmarkData"
                     }
                 },
                 "pagination": {
-                    "$ref": "#/definitions/bookmark.PaginationData"
+                    "$ref": "#/definitions/internal_handler_bookmark.PaginationData"
                 }
             }
         },
-        "bookmark.PaginationData": {
+        "internal_handler_bookmark.PaginationData": {
             "type": "object",
             "properties": {
                 "limit": {
@@ -478,7 +478,7 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.UpdateBookmarkRequest": {
+        "internal_handler_bookmark.UpdateBookmarkRequest": {
             "type": "object",
             "required": [
                 "url"
@@ -492,7 +492,7 @@ const docTemplate = `{
                 }
             }
         },
-        "healthcheck.CheckResponse": {
+        "internal_handler_healthcheck.CheckResponse": {
             "type": "object",
             "properties": {
                 "instance_id": {
@@ -502,6 +502,33 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "service_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_url.CreateRequest": {
+            "type": "object",
+            "required": [
+                "url"
+            ],
+            "properties": {
+                "exp": {
+                    "type": "integer",
+                    "maximum": 84600,
+                    "minimum": 0
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_url.CreateResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "message": {
                     "type": "string"
                 }
             }
@@ -520,33 +547,6 @@ const docTemplate = `{
         "response.Message": {
             "type": "object",
             "properties": {
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "url.CreateRequest": {
-            "type": "object",
-            "required": [
-                "url"
-            ],
-            "properties": {
-                "exp": {
-                    "type": "integer",
-                    "maximum": 84600,
-                    "minimum": 0
-                },
-                "url": {
-                    "type": "string"
-                }
-            }
-        },
-        "url.CreateResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
                 "message": {
                     "type": "string"
                 }

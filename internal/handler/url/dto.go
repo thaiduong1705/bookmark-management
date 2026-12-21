@@ -1,6 +1,6 @@
 package url
 
-import "bookmark-management/internal/handler/response"
+import "github.com/thaiduong1705/common_pkgs/response"
 
 // CreateRequest is the body of a create-short-URL request; Expr is in minutes (0 = never expires).
 type CreateRequest struct {

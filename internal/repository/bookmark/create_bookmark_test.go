@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	"testing"
 
@@ -26,7 +27,7 @@ func TestRepository_CreateBookmark(t *testing.T) {
 			name:        "code already exists",
 			setupDb:     setupDb,
 			input:       &domain.Bookmark{UserID: userA, Code: "code1", URL: "https://new.com"},
-			expectedErr: domain.ErrAlreadyExists,
+			expectedErr: dbutil.ErrAlreadyExists,
 		},
 		{
 			name: "database error",

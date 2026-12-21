@@ -1,7 +1,7 @@
 package url
 
 import (
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"bytes"
 	"encoding/json"

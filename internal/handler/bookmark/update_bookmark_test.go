@@ -1,8 +1,10 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"bytes"
 	"context"
@@ -120,7 +122,7 @@ func TestBookmarkHandler_UpdateBookmark(t *testing.T) {
 			body:   `{"url":"https://new.com","description":"new"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("UpdateBookmark", ctx, input).Return(domain.ErrNotFound).Once()
+				mockSvc.On("UpdateBookmark", ctx, input).Return(dbutil.ErrNotFound).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusNotFound,
@@ -133,7 +135,7 @@ func TestBookmarkHandler_UpdateBookmark(t *testing.T) {
 			body:   `{"url":"https://new.com","description":"new"}`,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("UpdateBookmark", ctx, input).Return(domain.ErrInvalidInput).Once()
+				mockSvc.On("UpdateBookmark", ctx, input).Return(dbutil.ErrInvalidInput).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusBadRequest,
@@ -162,7 +164,7 @@ func TestBookmarkHandler_UpdateBookmark(t *testing.T) {
 			ginCtx.Request = httptest.NewRequest(http.MethodPut, "/v1/bookmarks/"+tc.id, bytes.NewReader([]byte(tc.body)))
 			ginCtx.Params = gin.Params{{Key: "id", Value: tc.id}}
 			if tc.userID != "" {
-				ginCtx.Set(domain.UserIDKey, tc.userID)
+				ginCtx.Set(jwt.UserIDKey, tc.userID)
 			}
 
 			mockSvc := tc.setupMockSvc(t, ginCtx)
