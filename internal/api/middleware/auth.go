@@ -3,7 +3,7 @@ package middleware
 import (
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/response"
-	"bookmark-management/pkg/jwt"
+	"github.com/thaiduong1705/common_pkgs/jwt"
 	"net/http"
 	"strings"
 
@@ -16,12 +16,12 @@ type AuthMiddleware interface {
 }
 
 type authMiddleware struct {
-	jwtU jwt.JwtUtil
+	jwtV jwt.Validator
 }
 
-// NewAuthMiddleware creates an AuthMiddleware that verifies tokens with jwtU.
-func NewAuthMiddleware(jwtU jwt.JwtUtil) AuthMiddleware {
-	return &authMiddleware{jwtU: jwtU}
+// NewAuthMiddleware creates an AuthMiddleware that verifies tokens with jwtV.
+func NewAuthMiddleware(jwtV jwt.Validator) AuthMiddleware {
+	return &authMiddleware{jwtV: jwtV}
 }
 
 // Auth validates the Bearer token in the Authorization header and stores its subject in the context under domain.UserIDKey
@@ -38,7 +38,7 @@ func (m *authMiddleware) Auth() gin.HandlerFunc {
 			return
 		}
 
-		claims, err := m.jwtU.Validate(parts[1])
+		claims, err := m.jwtV.Validate(parts[1])
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", "Authorization header is invalid"))
 			return

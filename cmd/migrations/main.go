@@ -2,7 +2,7 @@ package main
 
 import (
 	"bookmark-management/internal/infrastructure"
-	"bookmark-management/pkg/sqldb"
+	"github.com/thaiduong1705/common_pkgs/sqldb"
 )
 
 func main() {

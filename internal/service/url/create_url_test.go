@@ -3,7 +3,7 @@ package url
 import (
 	"bookmark-management/internal/domain"
 	repo_mocks "bookmark-management/internal/repository/mocks"
-	utils_mocks "bookmark-management/pkg/utils/mocks"
+	utils_mocks "github.com/thaiduong1705/common_pkgs/utils/mocks"
 	"context"
 	"errors"
 	"net/http/httptest"

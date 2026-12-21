@@ -3,7 +3,7 @@ package middleware
 import (
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/response"
-	jwt_mocks "bookmark-management/pkg/jwt/mocks"
+	jwt_mocks "github.com/thaiduong1705/common_pkgs/jwt/mocks"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -22,15 +22,15 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 	testcases := []struct {
 		name         string
 		authHeader   string
-		setupMockJwt func(t *testing.T) *jwt_mocks.JwtUtil
+		setupMockJwt func(t *testing.T) *jwt_mocks.Validator
 		expectedCode int
 		expectedResp any
 	}{
 		{
 			name:       "success",
 			authHeader: "Bearer valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "valid-token").Return(jwt.MapClaims{"sub": "user-id-1"}, nil)
 				return mockJwt
 			},
@@ -40,8 +40,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "success with lowercase scheme",
 			authHeader: "bearer valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "valid-token").Return(jwt.MapClaims{"sub": "user-id-1"}, nil)
 				return mockJwt
 			},
@@ -51,8 +51,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "missing header",
 			authHeader: "",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				return jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				return jwt_mocks.NewValidator(t)
 			},
 			expectedCode: http.StatusUnauthorized,
 			expectedResp: response.NewErrorResponse("Unauthorized", "Authorization header is empty"),
@@ -60,8 +60,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "header without scheme",
 			authHeader: "valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				return jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				return jwt_mocks.NewValidator(t)
 			},
 			expectedCode: http.StatusUnauthorized,
 			expectedResp: invalidHeaderResp,
@@ -69,8 +69,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "header with too many parts",
 			authHeader: "Bearer valid-token extra",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				return jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				return jwt_mocks.NewValidator(t)
 			},
 			expectedCode: http.StatusUnauthorized,
 			expectedResp: invalidHeaderResp,
@@ -78,8 +78,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "wrong scheme",
 			authHeader: "Basic valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				return jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				return jwt_mocks.NewValidator(t)
 			},
 			expectedCode: http.StatusUnauthorized,
 			expectedResp: invalidHeaderResp,
@@ -87,8 +87,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "invalid or expired token",
 			authHeader: "Bearer bad-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "bad-token").Return(nil, errors.New("token is expired"))
 				return mockJwt
 			},
@@ -98,8 +98,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "subject has wrong type",
 			authHeader: "Bearer valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "valid-token").Return(jwt.MapClaims{"sub": 123}, nil)
 				return mockJwt
 			},
@@ -109,8 +109,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "missing subject",
 			authHeader: "Bearer valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "valid-token").Return(jwt.MapClaims{"exp": 9999999999}, nil)
 				return mockJwt
 			},
@@ -120,8 +120,8 @@ func TestAuthMiddleware_Auth(t *testing.T) {
 		{
 			name:       "empty subject",
 			authHeader: "Bearer valid-token",
-			setupMockJwt: func(t *testing.T) *jwt_mocks.JwtUtil {
-				mockJwt := jwt_mocks.NewJwtUtil(t)
+			setupMockJwt: func(t *testing.T) *jwt_mocks.Validator {
+				mockJwt := jwt_mocks.NewValidator(t)
 				mockJwt.On("Validate", "valid-token").Return(jwt.MapClaims{"sub": ""}, nil)
 				return mockJwt
 			},

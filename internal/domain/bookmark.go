@@ -8,8 +8,6 @@ type Bookmark struct {
 	URL         string `gorm:"not null"`
 	Description string
 	UserID      string `gorm:"type:uuid;not null;index"`
-
-	User User `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:CASCADE"`
 }
 
 // BookmarkFilter controls pagination and ordering when listing bookmarks.

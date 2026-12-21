@@ -2,7 +2,7 @@ package infrastructure
 
 import (
 	"bookmark-management/internal/api"
-	"bookmark-management/pkg/logger"
+	"github.com/thaiduong1705/common_pkgs/logger"
 )
 
 // CreateApiConfig loads the API config from environment variables.
@@ -27,12 +27,12 @@ func CreateApiEngine() (api.Engine, error) {
 		return nil, err
 	}
 
-	jwtUtil, err := CreateJwtProvider(cfg)
+	jwtVal, err := CreateJwtValidator(cfg)
 	if err != nil {
 		return nil, err
 	}
 
 	logger.SetLogLevel(cfg.LogLevel)
 
-	return api.NewEngine(cfg, rdb, gormDB, jwtUtil), nil
+	return api.NewEngine(cfg, rdb, gormDB, jwtVal), nil
 }

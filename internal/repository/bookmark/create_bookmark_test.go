@@ -29,12 +29,6 @@ func TestRepository_CreateBookmark(t *testing.T) {
 			expectedErr: domain.ErrAlreadyExists,
 		},
 		{
-			name:        "user does not exist",
-			setupDb:     setupDb,
-			input:       &domain.Bookmark{UserID: "00000000-0000-0000-0000-0000000000ff", Code: "new", URL: "https://new.com"},
-			expectedErr: domain.ErrForeignKeyViolated,
-		},
-		{
 			name: "database error",
 			setupDb: func(t *testing.T) *gorm.DB {
 				db := setupDb(t)

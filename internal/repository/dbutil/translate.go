@@ -28,10 +28,6 @@ func Translate(err error, uniqueFields map[string]string) error {
 		return fmt.Errorf("%w: %w", domain.ErrNotFound, err)
 	}
 
-	if errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return fmt.Errorf("%w: %w", domain.ErrForeignKeyViolated, err)
-	}
-
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		if field, ok := uniqueFields[constraintName(err)]; ok {
 			return fmt.Errorf("%w: %w", &domain.DuplicateError{Field: field}, err)

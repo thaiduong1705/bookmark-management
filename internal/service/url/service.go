@@ -3,7 +3,7 @@ package url
 import (
 	"bookmark-management/internal/repository/bookmark"
 	urlShortenRepo "bookmark-management/internal/repository/url"
-	"bookmark-management/pkg/utils"
+	"github.com/thaiduong1705/common_pkgs/utils"
 	"context"
 )
 

@@ -14,9 +14,6 @@ swagger:
 mocks:
 	mockery --config .mockery.yml
 
-mocks-pkg:
-	mockery --config pkg/.mockery.yml
-
 COVERAGE_EXCLUDE=mocks|main.go|test|docs|config.go|client.go
 COVERAGE_THRESHOLD=80
 

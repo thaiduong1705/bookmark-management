@@ -28,7 +28,6 @@ func TestTranslate(t *testing.T) {
 		{name: "other pg error is unchanged", err: &pgconn.PgError{Code: "42P01"}, expectedErr: &pgconn.PgError{Code: "42P01"}},
 		{name: "unknown error is unchanged", err: otherErr, expectedErr: otherErr},
 		{name: "check constraint", err: gorm.ErrRecordNotFound, expectedErr: domain.ErrNotFound},
-		{name: "check constraint", err: gorm.ErrForeignKeyViolated, expectedErr: domain.ErrForeignKeyViolated},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -52,15 +51,15 @@ func TestTranslate(t *testing.T) {
 
 func TestTranslate_DuplicatedField(t *testing.T) {
 	t.Parallel()
-	uniqueFields := map[string]string{"uni_users_username": "username"}
+	uniqueFields := map[string]string{"uni_bookmarks_code": "Code"}
 
 	testcases := []struct {
 		name          string
 		constraint    string
 		expectedField string
 	}{
-		{name: "known constraint", constraint: "uni_users_username", expectedField: "username"},
-		{name: "unknown constraint", constraint: "users_pkey"},
+		{name: "known constraint", constraint: "uni_bookmarks_code", expectedField: "Code"},
+		{name: "unknown constraint", constraint: "bookmarks_pkey"},
 	}
 
 	for _, tc := range testcases {

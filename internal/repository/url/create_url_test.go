@@ -1,7 +1,7 @@
 package url
 
 import (
-	redisPkg "bookmark-management/pkg/redis"
+	redisPkg "github.com/thaiduong1705/common_pkgs/redis"
 	"net/http/httptest"
 	"testing"
 	"time"

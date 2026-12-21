@@ -11,7 +11,7 @@ import (
 // @securityDefinitions.apikey  BearerAuth
 // @in                          header
 // @name                        Authorization
-// @description                 Enter "Bearer <access token>", using the token returned by /v1/users/login.
+// @description                 Enter "Bearer <access token>", using an access token issued by user_service.
 func main() {
 
 	engine, err := infrastructure.CreateApiEngine()

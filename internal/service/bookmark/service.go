@@ -3,7 +3,7 @@ package bookmark
 import (
 	"bookmark-management/internal/domain"
 	bookmarkRepository "bookmark-management/internal/repository/bookmark"
-	"bookmark-management/pkg/utils"
+	"github.com/thaiduong1705/common_pkgs/utils"
 	"context"
 )
 

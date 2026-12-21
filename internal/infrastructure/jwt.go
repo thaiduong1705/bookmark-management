@@ -2,10 +2,11 @@ package infrastructure
 
 import (
 	"bookmark-management/internal/api"
-	"bookmark-management/pkg/jwt"
+
+	"github.com/thaiduong1705/common_pkgs/jwt"
 )
 
-// CreateJwtProvider creates the JWT util from the key paths in cfg.
-func CreateJwtProvider(cfg *api.Config) (jwt.JwtUtil, error) {
-	return jwt.NewJwtUtil(cfg.PrivatePath, cfg.PublicPath)
+// CreateJwtValidator creates the token verifier from the public key path in cfg.
+func CreateJwtValidator(cfg *api.Config) (jwt.Validator, error) {
+	return jwt.NewValidator(cfg.PublicPath)
 }

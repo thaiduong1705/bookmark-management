@@ -9,10 +9,6 @@ var (
 	ErrAlreadyExists = errors.New("already exists")
 	// ErrInvalidInput is returned when the database rejects the data as invalid (not null, check constraint, value too long...).
 	ErrInvalidInput = errors.New("invalid input")
-	// ErrWrongPassword is returned when the password does not match the user's password.
-	ErrWrongPassword      = errors.New("wrong password")
-	ErrNotAuthorized      = errors.New("not authorized")
-	ErrForeignKeyViolated = errors.New("foreign key violation")
 )
 
 // DuplicateError reports which field a unique constraint rejected.
