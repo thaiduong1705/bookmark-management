@@ -6,7 +6,7 @@ import (
 	"fmt"
 )
 
-// GetBookmarkByCode returns the bookmark with the given short code, or domain.ErrNotFound if there is none.
+// GetBookmarkByCode returns the bookmark with the given short code, or dbutil.ErrNotFound if there is none.
 func (s *service) GetBookmarkByCode(ctx context.Context, code string) (*domain.Bookmark, error) {
 	b, err := s.repo.GetBookmarkByCode(ctx, code)
 	if err != nil {

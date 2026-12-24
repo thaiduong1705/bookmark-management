@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	repo_mocks "bookmark-management/internal/repository/mocks"
 	svc_mocks "bookmark-management/internal/service/mocks"
@@ -20,7 +21,7 @@ func TestBookmarkCache_GetBookmarks(t *testing.T) {
 	t.Parallel()
 
 	userID := "u1"
-	filter := domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCreatedAt, SortOrder: domain.SortDesc}
+	filter := domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCreatedAt, SortOrder: dbutil.SortDesc}
 	bookmarks := []*domain.Bookmark{{UserID: userID, Code: "abc1234", URL: "ytb.com"}}
 	count := 21
 	cached := cachedBookmarks{Bookmarks: bookmarks, Count: count}
@@ -164,10 +165,10 @@ func TestBookmarkCache_GetBookmarks(t *testing.T) {
 		},
 		{
 			name:   "different sort uses a different cache key",
-			filter: &domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: domain.SortAsc},
+			filter: &domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: dbutil.SortAsc},
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: domain.SortAsc}).Return(bookmarks, count, nil).Once()
+				mockSvc.On("GetBookmarks", ctx, userID, domain.BookmarkFilter{Page: 2, Limit: 1, SortBy: domain.BookmarkSortCode, SortOrder: dbutil.SortAsc}).Return(bookmarks, count, nil).Once()
 				return mockSvc
 			},
 			setupMockCache: func(t *testing.T, ctx context.Context) *repo_mocks.CacheRepository {
@@ -435,10 +436,10 @@ func TestBookmarkCache_GetBookmarkByCode(t *testing.T) {
 			name: "returns the error of the wrapped service",
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("GetBookmarkByCode", ctx, "b-1Z").Return(nil, domain.ErrNotFound).Once()
+				mockSvc.On("GetBookmarkByCode", ctx, "b-1Z").Return(nil, dbutil.ErrNotFound).Once()
 				return mockSvc
 			},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 	}
 

@@ -1,8 +1,9 @@
 package bookmark
 
 import (
-	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	"github.com/thaiduong1705/common_pkgs/response"
 	"errors"
 	"net/http"
 
@@ -26,7 +27,7 @@ import (
 // @Failure      500  {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/bookmarks/{id} [delete]
 func (h *handler) DeleteBookmark(c *gin.Context) {
-	userID := c.GetString(domain.UserIDKey)
+	userID := c.GetString(jwt.UserIDKey)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
 		return
@@ -39,7 +40,7 @@ func (h *handler) DeleteBookmark(c *gin.Context) {
 	}
 
 	if err := h.svc.DeleteBookmark(c, id, userID); err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
+		if errors.Is(err, dbutil.ErrNotFound) {
 			c.JSON(http.StatusNotFound, response.NewErrorResponse("Bookmark not found", ""))
 			return
 		}

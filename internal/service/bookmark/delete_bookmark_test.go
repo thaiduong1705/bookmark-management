@@ -1,9 +1,9 @@
 package bookmark
 
 import (
-	"bookmark-management/internal/domain"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	repo_mocks "bookmark-management/internal/repository/mocks"
-	utils_mocks "bookmark-management/pkg/utils/mocks"
+	utils_mocks "github.com/thaiduong1705/common_pkgs/utils/mocks"
 	"context"
 	"testing"
 
@@ -30,10 +30,10 @@ func TestService_DeleteBookmark(t *testing.T) {
 			name: "not found",
 			setupMockRepo: func(t *testing.T, ctx context.Context) *repo_mocks.BookmarkRepository {
 				mockRepo := repo_mocks.NewBookmarkRepository(t)
-				mockRepo.On("DeleteBookmark", ctx, "b1", "u1").Return(domain.ErrNotFound).Once()
+				mockRepo.On("DeleteBookmark", ctx, "b1", "u1").Return(dbutil.ErrNotFound).Once()
 				return mockRepo
 			},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name: "repository error",

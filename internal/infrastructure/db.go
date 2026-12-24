@@ -1,7 +1,7 @@
 package infrastructure
 
 import (
-	"bookmark-management/pkg/sqldb"
+	"github.com/thaiduong1705/common_pkgs/sqldb"
 
 	"gorm.io/gorm"
 )

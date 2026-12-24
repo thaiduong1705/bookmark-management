@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	"testing"
 
@@ -30,14 +31,14 @@ func TestRepository_DeleteBookmark(t *testing.T) {
 			setupDb:     setupDb,
 			id:          "10000000-0000-0000-0000-0000000000ff",
 			userID:      userA,
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name:        "bookmark owned by another user",
 			setupDb:     setupDb,
 			id:          bmB,
 			userID:      userA,
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 			mustSurvive: true,
 		},
 		{

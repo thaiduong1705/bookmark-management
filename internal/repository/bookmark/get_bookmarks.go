@@ -2,7 +2,7 @@ package bookmark
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/repository/dbutil"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"context"
 )
 

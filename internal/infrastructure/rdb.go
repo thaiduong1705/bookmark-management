@@ -1,7 +1,7 @@
 package infrastructure
 
 import (
-	rdb "bookmark-management/pkg/redis"
+	rdb "github.com/thaiduong1705/common_pkgs/redis"
 
 	"github.com/redis/go-redis/v9"
 )

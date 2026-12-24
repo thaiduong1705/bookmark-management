@@ -1,8 +1,8 @@
 package url
 
 import (
-	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"encoding/json"
 	"net/http"
@@ -49,7 +49,7 @@ func TestUrlShortenHandler_RedirectUrl(t *testing.T) {
 			code: "aaa",
 			setupMock: func(t *testing.T, ctx *gin.Context) *svc_mocks.UrlShortenService {
 				mockSvc := svc_mocks.NewUrlShortenService(t)
-				mockSvc.On("GetUrl", ctx, "aaa").Return("", domain.ErrNotFound)
+				mockSvc.On("GetUrl", ctx, "aaa").Return("", dbutil.ErrNotFound)
 				return mockSvc
 			},
 			expectedCode: http.StatusNotFound,

@@ -6,19 +6,16 @@ import (
 	bookmarkhandler "bookmark-management/internal/handler/bookmark"
 	healthcheckhandler "bookmark-management/internal/handler/healthcheck"
 	urlshortenhandler "bookmark-management/internal/handler/url"
-	userhandler "bookmark-management/internal/handler/user"
 	bookmarkrepo "bookmark-management/internal/repository/bookmark"
 	"bookmark-management/internal/repository/cache"
 	healthcheckrepo "bookmark-management/internal/repository/healthcheck"
 	"bookmark-management/internal/repository/ratelimit"
 	urlshortenrepo "bookmark-management/internal/repository/url"
-	userrepo "bookmark-management/internal/repository/user"
 	bookmarkservice "bookmark-management/internal/service/bookmark"
 	healthcheckservice "bookmark-management/internal/service/healthcheck"
 	urlshortenservice "bookmark-management/internal/service/url"
-	userservice "bookmark-management/internal/service/user"
-	"bookmark-management/pkg/jwt"
-	"bookmark-management/pkg/utils"
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -41,11 +38,11 @@ type engine struct {
 	cfg  *Config
 	rdb  *redis.Client
 	db   *gorm.DB
-	jwtU jwt.JwtUtil
+	jwtV jwt.Validator
 }
 
 // NewEngine builds the Engine and registers all routes.
-func NewEngine(cfg *Config, rdb *redis.Client, db *gorm.DB, jwtU jwt.JwtUtil) Engine {
+func NewEngine(cfg *Config, rdb *redis.Client, db *gorm.DB, jwtV jwt.Validator) Engine {
 	app := gin.Default()
 	app.ContextWithFallback = true
 
@@ -54,7 +51,7 @@ func NewEngine(cfg *Config, rdb *redis.Client, db *gorm.DB, jwtU jwt.JwtUtil) En
 		cfg:  cfg,
 		rdb:  rdb,
 		db:   db,
-		jwtU: jwtU,
+		jwtV: jwtV,
 	}
 	e.initRoutes()
 
@@ -75,10 +72,9 @@ func (e *engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (e *engine) initRoutes() {
 	rtRepo := ratelimit.NewRatelimitRepository(e.rdb)
 	rtMid := middleware.NewRateLimit(rtRepo)
-	authMid := middleware.NewAuthMiddleware(e.jwtU)
+	authMid := middleware.NewAuthMiddleware(e.jwtV)
 
 	strGenUtil := utils.NewStringGenerator()
-	passwordUtil := utils.NewPasswordUtil()
 
 	redisCacheRepo := cache.NewRedisCache(e.rdb)
 
@@ -95,10 +91,6 @@ func (e *engine) initRoutes() {
 	urlShortenService := urlshortenservice.NewService(urlShortenRepo, bookmarkRepo, strGenUtil)
 	urlShortenHandler := urlshortenhandler.NewHandler(urlShortenService)
 
-	userRepo := userrepo.NewRepository(e.db)
-	userService := userservice.NewService(userRepo, passwordUtil, e.jwtU)
-	userHandler := userhandler.NewHandler(userService, passwordUtil)
-
 	docs.SwaggerInfo.BasePath = e.cfg.BasePath
 	e.app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	e.app.GET("/health-check", healthHandler.Check)
@@ -108,16 +100,9 @@ func (e *engine) initRoutes() {
 		v1.GET("/links/shorten/:code", urlShortenHandler.RedirectUrl)
 		v1.POST("/links/shorten", urlShortenHandler.CreateUrl)
 	}
-	{
-		v1.POST("/users/register", userHandler.Register)
-		v1.POST("/users/login", userHandler.Login)
-	}
 
 	privateV1 := e.app.Group("/v1", authMid.Auth(), rtMid.CheckRateLimit())
 	{
-		privateV1.GET("/self/info", userHandler.GetMyInfo)
-		privateV1.PUT("/self/info", userHandler.UpdateMyInfo)
-
 		privateV1.POST("/bookmarks", bookmarkHandler.CreateBookmark)
 		privateV1.GET("/bookmarks", bookmarkHandler.GetBookmarks)
 		privateV1.PUT("/bookmarks/:id", bookmarkHandler.UpdateBookmark)

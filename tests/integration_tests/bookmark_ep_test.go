@@ -1,12 +1,14 @@
 package integration_tests
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/api"
 	"bookmark-management/internal/domain"
 	"bookmark-management/internal/handler/bookmark"
-	"bookmark-management/internal/handler/response"
-	jwt_mocks "bookmark-management/pkg/jwt/mocks"
-	redisPkg "bookmark-management/pkg/redis"
+	"github.com/thaiduong1705/common_pkgs/response"
+	jwt_mocks "github.com/thaiduong1705/common_pkgs/jwt/mocks"
+	redisPkg "github.com/thaiduong1705/common_pkgs/redis"
+	"github.com/thaiduong1705/common_pkgs/sqldb"
 	"bytes"
 	"encoding/json"
 	"net/http"
@@ -25,10 +27,10 @@ const (
 	seededBookmarkDescription = "seeded description"
 )
 
-// setupDbWithBookmark returns a migrated in-memory database holding the seeded user and one of their bookmarks.
+// setupDbWithBookmark returns a migrated in-memory database holding the one bookmark of the seeded user.
 func setupDbWithBookmark(t *testing.T) *gorm.DB {
 	t.Helper()
-	db := setupDbWithUser(t)
+	db := sqldb.InitMockDatabase(t)
 	assert.NoError(t, db.AutoMigrate(&domain.Bookmark{}))
 	assert.NoError(t, db.Create(&domain.Bookmark{
 		ID:          seededBookmarkID,
@@ -45,7 +47,7 @@ func TestBookmark_CreateBookmark(t *testing.T) {
 	testcases := []struct {
 		name         string
 		setupMockDb  func(t *testing.T) *gorm.DB
-		setupMockJwt func(t *testing.T) *jwt_mocks.JwtUtil
+		setupMockJwt func(t *testing.T) *jwt_mocks.Validator
 		setupRequest func() (*httptest.ResponseRecorder, *http.Request)
 		expectedCode int
 		expectedData bookmark.BookmarkData
@@ -105,7 +107,7 @@ func TestBookmark_GetBookmarks(t *testing.T) {
 	testcases := []struct {
 		name               string
 		setupMockDb        func(t *testing.T) *gorm.DB
-		setupMockJwt       func(t *testing.T) *jwt_mocks.JwtUtil
+		setupMockJwt       func(t *testing.T) *jwt_mocks.Validator
 		setupRequest       func() (*httptest.ResponseRecorder, *http.Request)
 		expectedCode       int
 		expectedData       []bookmark.BookmarkData
@@ -129,7 +131,7 @@ func TestBookmark_GetBookmarks(t *testing.T) {
 					Description: seededBookmarkDescription,
 				},
 			},
-			expectedPagination: bookmark.PaginationData{Page: 1, Limit: domain.DefaultLimit, Total: 1},
+			expectedPagination: bookmark.PaginationData{Page: 1, Limit: dbutil.DefaultLimit, Total: 1},
 		},
 	}
 	for _, tc := range testcases {
@@ -161,7 +163,7 @@ func TestBookmark_UpdateBookmark(t *testing.T) {
 	testcases := []struct {
 		name             string
 		setupMockDb      func(t *testing.T) *gorm.DB
-		setupMockJwt     func(t *testing.T) *jwt_mocks.JwtUtil
+		setupMockJwt     func(t *testing.T) *jwt_mocks.Validator
 		setupRequest     func() (*httptest.ResponseRecorder, *http.Request)
 		expectedCode     int
 		expectedResp     response.Message
@@ -219,7 +221,7 @@ func TestBookmark_DeleteBookmark(t *testing.T) {
 	testcases := []struct {
 		name         string
 		setupMockDb  func(t *testing.T) *gorm.DB
-		setupMockJwt func(t *testing.T) *jwt_mocks.JwtUtil
+		setupMockJwt func(t *testing.T) *jwt_mocks.Validator
 		setupRequest func() (*httptest.ResponseRecorder, *http.Request)
 		expectedCode int
 		expectedResp response.Message

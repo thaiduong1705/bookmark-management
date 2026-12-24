@@ -1,8 +1,8 @@
 package url
 
 import (
-	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	"github.com/thaiduong1705/common_pkgs/response"
 	"errors"
 	"net/http"
 
@@ -32,7 +32,7 @@ func (h *handler) RedirectUrl(c *gin.Context) {
 
 	url, err := h.svc.GetUrl(c, param.Code)
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
+		if errors.Is(err, dbutil.ErrNotFound) {
 			c.JSON(http.StatusNotFound, response.NewErrorResponse("URL not found", ""))
 			return
 		}

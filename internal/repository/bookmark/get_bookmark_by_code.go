@@ -2,11 +2,11 @@ package bookmark
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/repository/dbutil"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"context"
 )
 
-// GetBookmarkByCode returns the bookmark with the given short code, or domain.ErrNotFound if there is none.
+// GetBookmarkByCode returns the bookmark with the given short code, or dbutil.ErrNotFound if there is none.
 func (r *repository) GetBookmarkByCode(ctx context.Context, code string) (*domain.Bookmark, error) {
 	var b domain.Bookmark
 	if err := r.gormDB.WithContext(ctx).Where("code = ?", code).Take(&b).Error; err != nil {

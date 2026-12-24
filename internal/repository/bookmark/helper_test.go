@@ -2,7 +2,7 @@ package bookmark
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/pkg/sqldb"
+	"github.com/thaiduong1705/common_pkgs/sqldb"
 	"errors"
 	"testing"
 	"time"
@@ -21,15 +21,11 @@ const (
 	bmB   = "10000000-0000-0000-0000-0000000000bb"
 )
 
-// setupDb returns an in-memory database with users A and B, bookmarks bm1 and bm2 owned by A and bmB owned by B.
+// setupDb returns an in-memory database with bookmarks bm1 and bm2 owned by A and bmB owned by B.
 func setupDb(t *testing.T) *gorm.DB {
 	t.Helper()
 	db := sqldb.InitMockDatabase(t)
-	assert.NoError(t, db.AutoMigrate(&domain.User{}, &domain.Bookmark{}))
-	assert.NoError(t, db.Create(&[]domain.User{
-		{ID: userA, Username: "a", Email: "a@gmail.com", Password: "password"},
-		{ID: userB, Username: "b", Email: "b@gmail.com", Password: "password"},
-	}).Error)
+	assert.NoError(t, db.AutoMigrate(&domain.Bookmark{}))
 
 	now := time.Now()
 	assert.NoError(t, db.Create(&[]domain.Bookmark{

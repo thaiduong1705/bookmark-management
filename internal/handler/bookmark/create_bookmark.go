@@ -2,9 +2,12 @@ package bookmark
 
 import (
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
 	"errors"
 	"net/http"
+
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
@@ -25,7 +28,7 @@ import (
 // @Failure      500      {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/bookmarks [post]
 func (h *handler) CreateBookmark(c *gin.Context) {
-	userID := c.GetString(domain.UserIDKey)
+	userID := c.GetString(jwt.UserIDKey)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
 		return
@@ -44,7 +47,7 @@ func (h *handler) CreateBookmark(c *gin.Context) {
 		Description: req.Description,
 	})
 	if err != nil {
-		if errors.Is(err, domain.ErrInvalidInput) {
+		if errors.Is(err, dbutil.ErrInvalidInput) {
 			c.JSON(http.StatusBadRequest, response.NewErrorResponse("Invalid request", "invalid bookmark data"))
 			return
 		}

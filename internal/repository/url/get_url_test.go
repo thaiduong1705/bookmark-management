@@ -1,8 +1,8 @@
 package url
 
 import (
-	"bookmark-management/internal/domain"
-	redisPkg "bookmark-management/pkg/redis"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	redisPkg "github.com/thaiduong1705/common_pkgs/redis"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -41,7 +41,7 @@ func TestUrlShortenRepository_GetUrl(t *testing.T) {
 				rdb.Set(t.Context(), "abc", "http://example.com", 0)
 				return rdb
 			},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 			expectedRes: "",
 		},
 		{
@@ -54,7 +54,7 @@ func TestUrlShortenRepository_GetUrl(t *testing.T) {
 				mr.FastForward(2 * time.Minute)
 				return rdb
 			},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 			expectedRes: "",
 		},
 		{

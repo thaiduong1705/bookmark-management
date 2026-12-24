@@ -1,16 +1,7 @@
-# Mocks for the internal layers. Shared mocks (pkg/) live in pkg/.mockery.yml.
+# Mocks for the internal layers. Shared mocks live in github.com/thaiduong1705/common_pkgs.
 # Generate with: make mocks
 template: testify
 packages:
-  bookmark-management/internal/service/user:
-    config:
-      dir: internal/service/mocks
-      pkgname: svc_mocks
-    interfaces:
-      Service:
-        config:
-          structname: UserService
-          filename: user.go
   bookmark-management/internal/service/bookmark:
     config:
       dir: internal/service/mocks
@@ -38,15 +29,6 @@ packages:
         config:
           structname: HealthCheck
           filename: healthcheck.go
-  bookmark-management/internal/repository/user:
-    config:
-      dir: internal/repository/mocks
-      pkgname: repo_mocks
-    interfaces:
-      Repository:
-        config:
-          structname: UserRepository
-          filename: user.go
   bookmark-management/internal/repository/url:
     config:
       dir: internal/repository/mocks

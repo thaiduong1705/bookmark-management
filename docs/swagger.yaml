@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  bookmark.BookmarkData:
+  internal_handler_bookmark.BookmarkData:
     properties:
       code:
         type: string
@@ -15,14 +15,14 @@ definitions:
       url:
         type: string
     type: object
-  bookmark.BookmarkResponse:
+  internal_handler_bookmark.BookmarkResponse:
     properties:
       data:
-        $ref: '#/definitions/bookmark.BookmarkData'
+        $ref: '#/definitions/internal_handler_bookmark.BookmarkData'
       message:
         type: string
     type: object
-  bookmark.CreateBookmarkRequest:
+  internal_handler_bookmark.CreateBookmarkRequest:
     properties:
       description:
         type: string
@@ -31,16 +31,16 @@ definitions:
     required:
     - url
     type: object
-  bookmark.GetBookmarksResponse:
+  internal_handler_bookmark.GetBookmarksResponse:
     properties:
       data:
         items:
-          $ref: '#/definitions/bookmark.BookmarkData'
+          $ref: '#/definitions/internal_handler_bookmark.BookmarkData'
         type: array
       pagination:
-        $ref: '#/definitions/bookmark.PaginationData'
+        $ref: '#/definitions/internal_handler_bookmark.PaginationData'
     type: object
-  bookmark.PaginationData:
+  internal_handler_bookmark.PaginationData:
     properties:
       limit:
         type: integer
@@ -49,7 +49,7 @@ definitions:
       total:
         type: integer
     type: object
-  bookmark.UpdateBookmarkRequest:
+  internal_handler_bookmark.UpdateBookmarkRequest:
     properties:
       description:
         type: string
@@ -58,13 +58,31 @@ definitions:
     required:
     - url
     type: object
-  healthcheck.CheckResponse:
+  internal_handler_healthcheck.CheckResponse:
     properties:
       instance_id:
         type: string
       message:
         type: string
       service_name:
+        type: string
+    type: object
+  internal_handler_url.CreateRequest:
+    properties:
+      exp:
+        maximum: 84600
+        minimum: 0
+        type: integer
+      url:
+        type: string
+    required:
+    - url
+    type: object
+  internal_handler_url.CreateResponse:
+    properties:
+      code:
+        type: string
+      message:
         type: string
     type: object
   response.ErrorResponse:
@@ -78,95 +96,6 @@ definitions:
     properties:
       message:
         type: string
-    type: object
-  url.CreateRequest:
-    properties:
-      exp:
-        maximum: 84600
-        minimum: 0
-        type: integer
-      url:
-        type: string
-    required:
-    - url
-    type: object
-  url.CreateResponse:
-    properties:
-      code:
-        type: string
-      message:
-        type: string
-    type: object
-  user.LoginRequest:
-    properties:
-      password:
-        type: string
-      username:
-        type: string
-    required:
-    - password
-    - username
-    type: object
-  user.LoginResponse:
-    properties:
-      data:
-        type: string
-      message:
-        type: string
-    type: object
-  user.MyInfoResponse:
-    properties:
-      data:
-        $ref: '#/definitions/user.RegisterData'
-      message:
-        type: string
-    type: object
-  user.RegisterData:
-    properties:
-      created_at:
-        type: string
-      display_name:
-        type: string
-      email:
-        type: string
-      id:
-        type: string
-      updated_at:
-        type: string
-      username:
-        type: string
-    type: object
-  user.RegisterRequest:
-    properties:
-      display_name:
-        type: string
-      email:
-        type: string
-      password:
-        type: string
-      username:
-        type: string
-    required:
-    - display_name
-    - email
-    - password
-    - username
-    type: object
-  user.RegisterResponse:
-    properties:
-      data:
-        $ref: '#/definitions/user.RegisterData'
-      message:
-        type: string
-    type: object
-  user.UpdateMyInfoRequest:
-    properties:
-      display_name:
-        type: string
-      email:
-        type: string
-    required:
-    - email
     type: object
 info:
   contact: {}
@@ -183,7 +112,7 @@ paths:
         "200":
           description: Service is healthy
           schema:
-            $ref: '#/definitions/healthcheck.CheckResponse'
+            $ref: '#/definitions/internal_handler_healthcheck.CheckResponse'
         "500":
           description: Service is unhealthy
           schema:
@@ -229,7 +158,7 @@ paths:
         "200":
           description: Page of bookmarks
           schema:
-            $ref: '#/definitions/bookmark.GetBookmarksResponse'
+            $ref: '#/definitions/internal_handler_bookmark.GetBookmarksResponse'
         "400":
           description: Invalid request
           schema:
@@ -258,14 +187,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/bookmark.CreateBookmarkRequest'
+          $ref: '#/definitions/internal_handler_bookmark.CreateBookmarkRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created bookmark
           schema:
-            $ref: '#/definitions/bookmark.BookmarkResponse'
+            $ref: '#/definitions/internal_handler_bookmark.BookmarkResponse'
         "400":
           description: Invalid request
           schema:
@@ -336,7 +265,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/bookmark.UpdateBookmarkRequest'
+          $ref: '#/definitions/internal_handler_bookmark.UpdateBookmarkRequest'
       produces:
       - application/json
       responses:
@@ -375,14 +304,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/url.CreateRequest'
+          $ref: '#/definitions/internal_handler_url.CreateRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Generated short code
           schema:
-            $ref: '#/definitions/url.CreateResponse'
+            $ref: '#/definitions/internal_handler_url.CreateResponse'
         "400":
           description: Invalid request
           schema:
@@ -430,143 +359,9 @@ paths:
       summary: Redirect to original URL
       tags:
       - links
-  /v1/self/info:
-    get:
-      description: Return the profile of the user identified by the access token.
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: My info
-          schema:
-            $ref: '#/definitions/user.MyInfoResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Get my info
-      tags:
-      - users
-    put:
-      consumes:
-      - application/json
-      description: 'Update the profile of the user identified by the access token.
-        Both fields are overwritten: email is required, an empty display_name clears
-        it.'
-      parameters:
-      - description: Update payload
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/user.UpdateMyInfoRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: User updated
-          schema:
-            $ref: '#/definitions/response.Message'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "404":
-          description: My info not found
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "409":
-          description: User already exists
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Update my info
-      tags:
-      - users
-  /v1/users/login:
-    post:
-      consumes:
-      - application/json
-      description: Verify username and password, then return a JWT access token.
-      parameters:
-      - description: Login payload
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/user.LoginRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Access token
-          schema:
-            $ref: '#/definitions/user.LoginResponse'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "401":
-          description: Invalid username or password
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-      summary: Log in
-      tags:
-      - users
-  /v1/users/register:
-    post:
-      description: User registers.
-      parameters:
-      - description: Register payload
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/user.RegisterRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Generated user
-          schema:
-            $ref: '#/definitions/user.RegisterResponse'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "409":
-          description: User already exists
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/response.ErrorResponse'
-      summary: Register account
-      tags:
-      - users
 securityDefinitions:
   BearerAuth:
-    description: Enter "Bearer <access token>", using the token returned by /v1/users/login.
+    description: Enter "Bearer <access token>", using an access token issued by user_service.
     in: header
     name: Authorization
     type: apiKey

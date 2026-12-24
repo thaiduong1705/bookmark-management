@@ -21,7 +21,7 @@ RUN go mod download
 
 COPY . .
 
-RUN go tool swag init -g cmd/api/main.go
+RUN go tool swag init -g cmd/api/main.go --parseDependency --parseInternal
 RUN go build -o bookmark_service cmd/api/main.go
 
 FROM alpine:3.20.10 AS runner

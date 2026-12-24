@@ -1,8 +1,10 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/response"
 	"errors"
 	"net/http"
 
@@ -28,7 +30,7 @@ import (
 // @Failure      500      {object}  response.ErrorResponse  "Internal server error"
 // @Router       /v1/bookmarks/{id} [put]
 func (h *handler) UpdateBookmark(c *gin.Context) {
-	userID := c.GetString(domain.UserIDKey)
+	userID := c.GetString(jwt.UserIDKey)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, response.NewErrorResponse("Unauthorized", ""))
 		return
@@ -54,9 +56,9 @@ func (h *handler) UpdateBookmark(c *gin.Context) {
 		Description: req.Description,
 	}); err != nil {
 		switch {
-		case errors.Is(err, domain.ErrNotFound):
+		case errors.Is(err, dbutil.ErrNotFound):
 			c.JSON(http.StatusNotFound, response.NewErrorResponse("Bookmark not found", ""))
-		case errors.Is(err, domain.ErrInvalidInput):
+		case errors.Is(err, dbutil.ErrInvalidInput):
 			log.Error().Err(err).Msg("update bookmark failed")
 			c.JSON(http.StatusBadRequest, response.NewErrorResponse("Invalid request", "invalid bookmark data"))
 		default:

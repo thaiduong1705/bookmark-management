@@ -1,8 +1,8 @@
 package healthcheck
 
 import (
-	redisPkg "bookmark-management/pkg/redis"
-	"bookmark-management/pkg/sqldb"
+	redisPkg "github.com/thaiduong1705/common_pkgs/redis"
+	"github.com/thaiduong1705/common_pkgs/sqldb"
 	"testing"
 
 	"github.com/redis/go-redis/v9"

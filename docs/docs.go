@@ -29,7 +29,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Service is healthy",
                         "schema": {
-                            "$ref": "#/definitions/healthcheck.CheckResponse"
+                            "$ref": "#/definitions/internal_handler_healthcheck.CheckResponse"
                         }
                     },
                     "500": {
@@ -99,7 +99,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Page of bookmarks",
                         "schema": {
-                            "$ref": "#/definitions/bookmark.GetBookmarksResponse"
+                            "$ref": "#/definitions/internal_handler_bookmark.GetBookmarksResponse"
                         }
                     },
                     "400": {
@@ -146,7 +146,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/bookmark.CreateBookmarkRequest"
+                            "$ref": "#/definitions/internal_handler_bookmark.CreateBookmarkRequest"
                         }
                     }
                 ],
@@ -154,7 +154,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created bookmark",
                         "schema": {
-                            "$ref": "#/definitions/bookmark.BookmarkResponse"
+                            "$ref": "#/definitions/internal_handler_bookmark.BookmarkResponse"
                         }
                     },
                     "400": {
@@ -210,7 +210,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/bookmark.UpdateBookmarkRequest"
+                            "$ref": "#/definitions/internal_handler_bookmark.UpdateBookmarkRequest"
                         }
                     }
                 ],
@@ -321,7 +321,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/url.CreateRequest"
+                            "$ref": "#/definitions/internal_handler_url.CreateRequest"
                         }
                     }
                 ],
@@ -329,7 +329,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Generated short code",
                         "schema": {
-                            "$ref": "#/definitions/url.CreateResponse"
+                            "$ref": "#/definitions/internal_handler_url.CreateResponse"
                         }
                     },
                     "400": {
@@ -399,215 +399,10 @@ const docTemplate = `{
                     }
                 }
             }
-        },
-        "/v1/self/info": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Return the profile of the user identified by the access token.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "users"
-                ],
-                "summary": "Get my info",
-                "responses": {
-                    "200": {
-                        "description": "My info",
-                        "schema": {
-                            "$ref": "#/definitions/user.MyInfoResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Update the profile of the user identified by the access token. Both fields are overwritten: email is required, an empty display_name clears it.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "users"
-                ],
-                "summary": "Update my info",
-                "parameters": [
-                    {
-                        "description": "Update payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/user.UpdateMyInfoRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "User updated",
-                        "schema": {
-                            "$ref": "#/definitions/response.Message"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "My info not found",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "User already exists",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/users/login": {
-            "post": {
-                "description": "Verify username and password, then return a JWT access token.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "users"
-                ],
-                "summary": "Log in",
-                "parameters": [
-                    {
-                        "description": "Login payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/user.LoginRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Access token",
-                        "schema": {
-                            "$ref": "#/definitions/user.LoginResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Invalid username or password",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/users/register": {
-            "post": {
-                "description": "User registers.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "users"
-                ],
-                "summary": "Register account",
-                "parameters": [
-                    {
-                        "description": "Register payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/user.RegisterRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Generated user",
-                        "schema": {
-                            "$ref": "#/definitions/user.RegisterResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "User already exists",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/response.ErrorResponse"
-                        }
-                    }
-                }
-            }
         }
     },
     "definitions": {
-        "bookmark.BookmarkData": {
+        "internal_handler_bookmark.BookmarkData": {
             "type": "object",
             "properties": {
                 "code": {
@@ -630,18 +425,18 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.BookmarkResponse": {
+        "internal_handler_bookmark.BookmarkResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/bookmark.BookmarkData"
+                    "$ref": "#/definitions/internal_handler_bookmark.BookmarkData"
                 },
                 "message": {
                     "type": "string"
                 }
             }
         },
-        "bookmark.CreateBookmarkRequest": {
+        "internal_handler_bookmark.CreateBookmarkRequest": {
             "type": "object",
             "required": [
                 "url"
@@ -655,21 +450,21 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.GetBookmarksResponse": {
+        "internal_handler_bookmark.GetBookmarksResponse": {
             "type": "object",
             "properties": {
                 "data": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/bookmark.BookmarkData"
+                        "$ref": "#/definitions/internal_handler_bookmark.BookmarkData"
                     }
                 },
                 "pagination": {
-                    "$ref": "#/definitions/bookmark.PaginationData"
+                    "$ref": "#/definitions/internal_handler_bookmark.PaginationData"
                 }
             }
         },
-        "bookmark.PaginationData": {
+        "internal_handler_bookmark.PaginationData": {
             "type": "object",
             "properties": {
                 "limit": {
@@ -683,7 +478,7 @@ const docTemplate = `{
                 }
             }
         },
-        "bookmark.UpdateBookmarkRequest": {
+        "internal_handler_bookmark.UpdateBookmarkRequest": {
             "type": "object",
             "required": [
                 "url"
@@ -697,7 +492,7 @@ const docTemplate = `{
                 }
             }
         },
-        "healthcheck.CheckResponse": {
+        "internal_handler_healthcheck.CheckResponse": {
             "type": "object",
             "properties": {
                 "instance_id": {
@@ -707,6 +502,33 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "service_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_url.CreateRequest": {
+            "type": "object",
+            "required": [
+                "url"
+            ],
+            "properties": {
+                "exp": {
+                    "type": "integer",
+                    "maximum": 84600,
+                    "minimum": 0
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_handler_url.CreateResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "message": {
                     "type": "string"
                 }
             }
@@ -729,146 +551,11 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
-        },
-        "url.CreateRequest": {
-            "type": "object",
-            "required": [
-                "url"
-            ],
-            "properties": {
-                "exp": {
-                    "type": "integer",
-                    "maximum": 84600,
-                    "minimum": 0
-                },
-                "url": {
-                    "type": "string"
-                }
-            }
-        },
-        "url.CreateResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.LoginRequest": {
-            "type": "object",
-            "required": [
-                "password",
-                "username"
-            ],
-            "properties": {
-                "password": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.LoginResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "string"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.MyInfoResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "$ref": "#/definitions/user.RegisterData"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.RegisterData": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "display_name": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.RegisterRequest": {
-            "type": "object",
-            "required": [
-                "display_name",
-                "email",
-                "password",
-                "username"
-            ],
-            "properties": {
-                "display_name": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.RegisterResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "$ref": "#/definitions/user.RegisterData"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "user.UpdateMyInfoRequest": {
-            "type": "object",
-            "required": [
-                "email"
-            ],
-            "properties": {
-                "display_name": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                }
-            }
         }
     },
     "securityDefinitions": {
         "BearerAuth": {
-            "description": "Enter \"Bearer \u003caccess token\u003e\", using the token returned by /v1/users/login.",
+            "description": "Enter \"Bearer \u003caccess token\u003e\", using an access token issued by user_service.",
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"

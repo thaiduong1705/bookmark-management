@@ -1,8 +1,9 @@
 package bookmark
 
 import (
-	"bookmark-management/internal/domain"
-	"bookmark-management/internal/handler/response"
+	"github.com/thaiduong1705/common_pkgs/jwt"
+	"github.com/thaiduong1705/common_pkgs/dbutil"
+	"github.com/thaiduong1705/common_pkgs/response"
 	svc_mocks "bookmark-management/internal/service/mocks"
 	"context"
 	"encoding/json"
@@ -67,7 +68,7 @@ func TestBookmarkHandler_DeleteBookmark(t *testing.T) {
 			id:     bookmarkID,
 			setupMockSvc: func(t *testing.T, ctx context.Context) *svc_mocks.BookmarkService {
 				mockSvc := svc_mocks.NewBookmarkService(t)
-				mockSvc.On("DeleteBookmark", ctx, bookmarkID, userID).Return(domain.ErrNotFound).Once()
+				mockSvc.On("DeleteBookmark", ctx, bookmarkID, userID).Return(dbutil.ErrNotFound).Once()
 				return mockSvc
 			},
 			expectedCode: http.StatusNotFound,
@@ -95,7 +96,7 @@ func TestBookmarkHandler_DeleteBookmark(t *testing.T) {
 			ginCtx.Request = httptest.NewRequest(http.MethodDelete, "/v1/bookmarks/"+tc.id, nil)
 			ginCtx.Params = gin.Params{{Key: "id", Value: tc.id}}
 			if tc.userID != "" {
-				ginCtx.Set(domain.UserIDKey, tc.userID)
+				ginCtx.Set(jwt.UserIDKey, tc.userID)
 			}
 
 			mockSvc := tc.setupMockSvc(t, ginCtx)

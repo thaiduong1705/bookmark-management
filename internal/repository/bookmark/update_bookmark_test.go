@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/thaiduong1705/common_pkgs/dbutil"
 	"bookmark-management/internal/domain"
 	"testing"
 
@@ -40,13 +41,13 @@ func TestRepository_UpdateBookmark(t *testing.T) {
 			name:        "not found",
 			setupDb:     setupDb,
 			input:       &domain.Bookmark{ID: "10000000-0000-0000-0000-0000000000ff", UserID: userA, URL: "https://new.com"},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name:        "bookmark owned by another user",
 			setupDb:     setupDb,
 			input:       &domain.Bookmark{ID: bmB, UserID: userA, URL: "https://new.com"},
-			expectedErr: domain.ErrNotFound,
+			expectedErr: dbutil.ErrNotFound,
 		},
 		{
 			name: "database error",
